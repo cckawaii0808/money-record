@@ -7,7 +7,7 @@ import Popover from "primevue/popover";
 import { useAuth } from "./composables/useAuth";
 import MascotCat from "./components/game/MascotCat.vue";
 import XpBar from "./components/game/XpBar.vue";
-import { useGameState } from "./game/useGameState";
+import { useAchievementSync, useGameState } from "./game/useGameState";
 
 const router = useRouter();
 const route = useRoute();
@@ -27,6 +27,8 @@ async function handleLogout() {
   await router.push("/login");
 }
 const { state: game, catName } = useGameState();
+// 徽章達成 → 寫入後端並通知（全域只掛一次）
+useAchievementSync();
 // 遊戲化名稱，aria-label 保留原功能名稱
 const navItems = [
   { path: "/dashboard", emoji: "🏠", label: "小窩", full: "小窩・資產總覽" },

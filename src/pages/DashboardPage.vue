@@ -16,7 +16,10 @@ import MonthNavigator from "../components/common/MonthNavigator.vue";
 import Button from "primevue/button";
 import { amountColor } from "../utils/valueColors";
 import MascotHero from "../components/game/MascotHero.vue";
-import QuestBoard from "../components/game/QuestBoard.vue";
+import MonthReportCard from "../components/game/MonthReportCard.vue";
+import AiReportCard from "../components/game/AiReportCard.vue";
+import MonthlyChangeChart from "../components/dashboard/MonthlyChangeChart.vue";
+import RecordHeatmap from "../components/dashboard/RecordHeatmap.vue";
 
 const { isDesktop } = useIsDesktop();
 const store = useAssetManagerStore();
@@ -147,8 +150,15 @@ function openRecords(accountIds?: string[]) {
         </template>
       </section>
 
-      <QuestBoard :month="selectedMonth" :loading="isLoading" class="quest-panel" />
+      <MonthReportCard :month="selectedMonth" :loading="isLoading" class="quest-panel" />
     </div>
+
+    <div class="insight-grid">
+      <MonthlyChangeChart :selected-month="selectedMonth" :loading="isLoading" @select-month="selectedMonth = $event" />
+      <RecordHeatmap :selected-month="selectedMonth" @select-month="selectedMonth = $event" />
+    </div>
+
+    <AiReportCard :month="selectedMonth" class="ai-panel" />
 
     <footer class="fx-note">
       <span class="currency-badge">TWD</span>
@@ -175,6 +185,8 @@ function openRecords(accountIds?: string[]) {
 .overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 18px; }
 .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; align-items: stretch; }
 .dashboard-hero { margin-bottom: 18px; }
+.insight-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.ai-panel { margin-top: 18px; }
 .panel-caption { font-size: 12px; margin: 4px 0 0; }
 .feed-chip { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--peach-soft); border: 1.5px solid var(--ink); color: var(--text-main); }
 .detail-panel { min-width: 0; padding: 18px; }
@@ -222,7 +234,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--primary); 
   .dashboard-header { gap: 12px; }
   .dashboard-header h1 { font-size: 21px; }
   .header-actions { width: 100%; justify-content: space-between; }
-  .overview-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .overview-grid, .detail-grid, .insight-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .detail-grid { margin-top: 12px; }
   .quest-panel { grid-column: auto; }
 }

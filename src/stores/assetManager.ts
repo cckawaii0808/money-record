@@ -17,6 +17,8 @@ import { resolveBankIcon } from "../features/asset-manager/utils/bankIcons";
 import { isMockMode } from "../firebase";
 import { useAuth } from "../composables/useAuth";
 import { getLeaderboard, updateMyProfile, type LeaderboardData } from "../services/leaderboardApi";
+import * as gameApi from "../services/gameApi";
+import type { Journal, JournalInput, UnlockedAchievement } from "../services/gameApi";
 import { seedAccounts, seedRecords, seedInvestments } from "../data";
 import axios from "axios";
 import {
@@ -133,6 +135,12 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
   const leaderboardLimit = 20;
   const myRank = computed(() => leaderboard.value?.myRank ?? null);
   let leaderboardRequestSeq = 0;
+
+  // 招財喵遊戲化：月記與已解鎖徽章（後端保存；mock 時存 localStorage）
+  const journals = ref<Journal[]>([]);
+  const unlockedAchievements = ref<UnlockedAchievement[]>([]);
+  const gameDataLoaded = ref(false);
+  const journalByMonth = computed(() => new Map(journals.value.map((j) => [j.month, j])));
   // 成功同步的 UID 保留紀錄；失敗僅於下一次載入重試。
   const profileRequests = new Map<string, Promise<void>>();
   const profileDisplayNames = new Map<string, string>();
@@ -180,6 +188,75 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
     leaderboardError.value = "";
     leaderboardLoading.value = false;
     leaderboardOffset.value = 0;
+    journals.value = [];
+    unlockedAchievements.value = [];
+    gameDataLoaded.value = false;
+  }
+
+  /** 載入月記與已解鎖徽章；失敗不影響主要資料 */
+  async function fetchGameData(): Promise<void> {
+    const seq = sessionSeq;
+    try {
+      const [journalList, achievementList] = await Promise.all([gameApi.getJournals(), gameApi.getAchievements()]);
+      if (seq !== sessionSeq) return;
+      journals.value = journalList;
+      unlockedAchievements.value = achievementList;
+      gameDataLoaded.value = true;
+    } catch (error) {
+      console.error("載入月記／徽章失敗：", error);
+    }
+  }
+
+  async function saveMonthJournal(month: string, input: JournalInput): Promise<ActionResult> {
+    const seq = sessionSeq;
+    try {
+      const journal = await gameApi.saveJournal(month, input);
+      if (seq !== sessionSeq) return { type: "error", message: "帳戶已切換，已忽略舊請求結果。" };
+      journals.value = [...journals.value.filter((j) => j.month !== month), journal].sort((a, b) => a.month.localeCompare(b.month));
+      return { type: "success", message: `已儲存 ${month} 的月記` };
+    } catch (error: any) {
+      return { type: "error", message: `月記儲存失敗：${error.message}` };
+    }
+  }
+
+  async function removeMonthJournal(month: string): Promise<ActionResult> {
+    const seq = sessionSeq;
+    try {
+      await gameApi.deleteJournal(month);
+      if (seq !== sessionSeq) return { type: "error", message: "帳戶已切換，已忽略舊請求結果。" };
+      journals.value = journals.value.filter((j) => j.month !== month);
+      return { type: "success", message: `已刪除 ${month} 的月記` };
+    } catch (error: any) {
+      return { type: "error", message: `月記刪除失敗：${error.message}` };
+    }
+  }
+
+  /** 回報達成的徽章，回傳本次新解鎖者 */
+  async function recordUnlockedAchievements(ids: string[]): Promise<UnlockedAchievement[]> {
+    const seq = sessionSeq;
+    const have = new Set(unlockedAchievements.value.map((a) => a.achievementId));
+    const pending = ids.filter((id) => !have.has(id));
+    if (!pending.length) return [];
+    try {
+      const added = await gameApi.unlockAchievements(pending);
+      if (seq !== sessionSeq) return [];
+      unlockedAchievements.value = [...unlockedAchievements.value, ...added];
+      return added;
+    } catch (error) {
+      console.error("徽章解鎖同步失敗：", error);
+      return [];
+    }
+  }
+
+  async function markAchievementsSeen(ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    try {
+      await gameApi.markAchievementsSeen(ids);
+      const set = new Set(ids);
+      unlockedAchievements.value = unlockedAchievements.value.map((a) => set.has(a.achievementId) && !a.seenAt ? { ...a, seenAt: "剛剛" } : a);
+    } catch (error) {
+      console.error("徽章標記失敗：", error);
+    }
   }
 
   async function initializeLeaderboard(uid: string | null, displayName?: string | null) {
@@ -640,6 +717,7 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
       ]);
       if (seq !== sessionSeq) return;
       dataInitialized = accountsLoaded && recordsLoaded && holdingsLoaded;
+      void fetchGameData();
     } finally {
       if (seq === sessionSeq) {
         isLoading.value = false;
@@ -1093,6 +1171,15 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
   }, { immediate: true, flush: "sync" });
 
   return {
+    journals,
+    journalByMonth,
+    unlockedAchievements,
+    gameDataLoaded,
+    fetchGameData,
+    saveMonthJournal,
+    removeMonthJournal,
+    recordUnlockedAchievements,
+    markAchievementsSeen,
     leaderboard,
     leaderboardLoading,
     leaderboardError,

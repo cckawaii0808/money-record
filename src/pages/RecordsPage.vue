@@ -16,6 +16,11 @@ import AccountManageDialog from "../components/records/AccountManageDialog.vue";
 import { useAuth } from "../composables/useAuth";
 import { isMockMode } from "../firebase";
 import { amountColor } from "../utils/valueColors";
+import FeedCan from "../components/game/FeedCan.vue";
+import SettlementDialog from "../components/game/SettlementDialog.vue";
+import { useGameState } from "../game/useGameState";
+import { fireConfetti } from "../utils/confetti";
+import type { Achievement } from "../game/engine";
 
 const { isDesktop } = useIsDesktop();
 const route = useRoute();
@@ -163,6 +168,24 @@ function cancelQuickRecord() {
   clearQuickDrafts();
 }
 
+// ---- 遊戲化回饋：+XP 飄字、結算卡 ----
+const { state: game } = useGameState();
+const xpFloat = ref<{ id: number; text: string } | null>(null);
+const settlement = ref({ visible: false, month: "", saved: 0, xpGained: 0, newBadges: [] as Achievement[], levelUp: false });
+function snapshotGame() {
+  return { xp: game.value.xp, level: game.value.level.level, unlocked: new Set(game.value.achievements.filter((a) => a.unlocked).map((a) => a.id)) };
+}
+async function rewardAfterSave(before: ReturnType<typeof snapshotGame>) {
+  await nextTick();
+  const gained = Math.max(0, game.value.xp - before.xp);
+  const newBadges = game.value.achievements.filter((a) => a.unlocked && !before.unlocked.has(a.id));
+  if (gained > 0) {
+    xpFloat.value = { id: Date.now(), text: `+${gained} XP 🐟` };
+    setTimeout(() => { xpFloat.value = null; }, 1800);
+  }
+  return { gained, newBadges, levelUp: game.value.level.level > before.level };
+}
+
 async function saveQuickRecord() {
   if (isSaving.value || !quickMonth.value || !pendingDrafts.value.length) return;
   if (invalidDrafts.value.length) {
@@ -172,6 +195,7 @@ async function saveQuickRecord() {
   }
   const month = quickMonth.value;
   const entries = pendingDrafts.value.map((account) => ({ accountId: account.id, amount: Number(drafts.value[account.id].value) }));
+  const before = snapshotGame();
   isSaving.value = true;
   try {
     const result = await bulkUpsertMonthlyRecords(month, entries);
@@ -180,7 +204,9 @@ async function saveQuickRecord() {
       return;
     }
     clearQuickDrafts();
-    toast.add({ severity: "success", summary: `已儲存 ${month} 的 ${entries.length} 筆紀錄`, life: 2500 });
+    const reward = await rewardAfterSave(before);
+    settlement.value = { visible: true, month, saved: entries.length, xpGained: reward.gained, newBadges: reward.newBadges, levelUp: reward.levelUp };
+    fireConfetti({ count: 100 });
   } finally {
     isSaving.value = false;
   }
@@ -212,6 +238,7 @@ async function saveEdit() {
   if (isSaving.value || !editAccount.value || editValue.value === null || !Number.isFinite(editValue.value)) return;
   const month = editMonth.value;
   const entry = { accountId: editAccount.value.id, amount: editValue.value };
+  const before = snapshotGame();
   isSaving.value = true;
   try {
     const result = await bulkUpsertMonthlyRecords(month, [entry]);
@@ -221,7 +248,8 @@ async function saveEdit() {
     }
     editVisible.value = false;
     editAccount.value = null;
-    toast.add({ severity: "success", summary: `已儲存 ${month} 的餘額`, life: 2000 });
+    const reward = await rewardAfterSave(before);
+    toast.add({ severity: "success", summary: `🐟 已餵食 ${month} 的餘額`, detail: reward.newBadges.length ? `解鎖：${reward.newBadges.map((b) => b.title).join("、")}` : undefined, life: 2500 });
   } finally {
     isSaving.value = false;
   }
@@ -258,7 +286,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
        <div class="summary-item"><span class="muted-label">💰 淨值 · TWD</span><strong :class="amountColor(isLoading ? null : summary.net)">{{ isLoading ? '—' : formatCurrency(summary.net, 'TWD') }}</strong></div>
        <div class="summary-item"><span class="muted-label">🐟 資產 · TWD</span><strong :class="amountColor(isLoading ? null : summary.asset)">{{ isLoading ? '—' : formatCurrency(summary.asset, 'TWD') }}</strong></div>
        <div class="summary-item"><span class="muted-label">🧶 負債 · TWD</span><strong :class="amountColor(isLoading ? null : summary.liability)">{{ isLoading ? '—' : formatCurrency(summary.liability, 'TWD') }}</strong></div>
-      <div class="summary-item summary-progress"><span class="muted-label">🥫 {{ displayMonth }} 已餵食</span><strong>{{ isLoading ? '—' : `${updatedCount} / ${accounts.length}` }}<small v-if="!isLoading">待更新 {{ pendingCount }} 筆</small></strong></div>
+      <div class="summary-item summary-progress"><FeedCan class="summary-can" :ratio="accounts.length ? updatedCount / accounts.length : 0" :size="46" /><span class="muted-label">🥫 {{ displayMonth }} 已餵食</span><strong>{{ isLoading ? '—' : `${updatedCount} / ${accounts.length}` }}<small v-if="!isLoading">待更新 {{ pendingCount }} 筆</small></strong></div>
     </section>
 
     <section class="workspace-panel records-panel" aria-labelledby="records-heading">
@@ -292,6 +320,9 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         </div>
       </div>
 
+    <Transition name="xp-float"><div v-if="xpFloat" :key="xpFloat.id" class="xp-float" aria-live="polite">{{ xpFloat.text }}</div></Transition>
+    <SettlementDialog v-model:visible="settlement.visible" :month="settlement.month" :saved="settlement.saved" :xp-gained="settlement.xpGained" :new-badges="settlement.newBadges" :level-up="settlement.levelUp" />
+
     <AccountManageDialog :visible="manageDialogVisible" @update:visible="manageDialogVisible = $event" />
 
     <Dialog :visible="editVisible" :header="editAccount ? editAccount.name : '編輯餘額'" modal :draggable="false" :closable="!isSaving" :closeOnEscape="!isSaving" style="width: min(380px, 92vw)" @update:visible="!$event && closeEdit()" @show="focusInput">
@@ -309,6 +340,10 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 
 <style scoped>
 .records-content { width: 100%; min-width: 0; }
+.summary-progress { position: relative; }
+.summary-can { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+.xp-float { position: fixed; left: 50%; top: 40%; z-index: 1200; transform: translateX(-50%); padding: 10px 22px; border-radius: 999px; background: var(--butter); color: #4a3b35; border: var(--outline); box-shadow: var(--shadow-hard); font-size: 22px; font-weight: 900; pointer-events: none; animation: xp-rise 1.8s ease-out forwards; }
+@keyframes xp-rise { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.6); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 70% { opacity: 1; transform: translate(-50%, -30px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70px); } }
 .month-controls { margin: 0; padding: 0; border: 0; min-width: 0; }
 .month-controls:disabled { opacity: 0.6; }
 .records-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin-bottom: 18px; background: transparent; border: 0; box-shadow: none; }
@@ -354,6 +389,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
   .records-page--editing { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
   .records-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .records-summary { gap: 10px; }
+  .summary-can { right: 8px; transform: translateY(-50%) scale(.8); }
   .summary-item { padding: 12px; }
   .summary-item strong { font-size: clamp(15px, 4.6vw, 19px); overflow-wrap: normal; white-space: nowrap; }
   .summary-item small { display: block; margin: 3px 0 0; }

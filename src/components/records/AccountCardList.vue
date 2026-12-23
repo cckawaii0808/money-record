@@ -3,6 +3,7 @@ import { nextTick, ref } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import Tag from "primevue/tag";
+import { resolveBankIcon } from "../../features/asset-manager/utils/bankIcons";
 import Tooltip from "primevue/tooltip";
 import type { AccountType, Currency } from "../../types";
 import { useIsDesktop } from "../../composables/useIsDesktop";
@@ -124,10 +125,13 @@ defineExpose({ focusAmount });
       <template #empty><p class="table-message muted-label">沒有符合條件的帳戶，請調整篩選或至「管理帳戶」新增。</p></template>
       <Column field="name" header="帳戶名稱" :sortable="!editing && !sortingLocked && !saving" headerClass="name-column" bodyClass="name-column">
         <template #body="{ data: account }">
-            <button v-if="!editing" type="button" class="account-name" :disabled="saving" :aria-label="`編輯 ${account.name} 的 ${selectedMonth} 餘額`" @click="emit('edit-amount', account)">
-              {{ account.name }}
-            </button>
-            <span v-else class="account-name">{{ account.name }}</span>
+            <div class="name-wrap">
+              <img :src="resolveBankIcon(account.name)" alt="" class="bank-icon" aria-hidden="true" />
+              <button v-if="!editing" type="button" class="account-name" :disabled="saving" :aria-label="`編輯 ${account.name} 的 ${selectedMonth} 餘額`" @click="emit('edit-amount', account)">
+                {{ account.name }}
+              </button>
+              <span v-else class="account-name">{{ account.name }}</span>
+            </div>
             <div class="mobile-meta">
               <Tag :value="account.type === 'asset' ? '資產' : '負債'" :severity="account.type === 'asset' ? 'success' : 'warn'" class="type-tag" />
                <Tag :value="account.category" severity="secondary" class="category-tag" :style="categoryStyle(account.category)" />
@@ -207,7 +211,9 @@ defineExpose({ focusAmount });
 .records-table :deep(.p-datatable-sort-icon) { width: 12px; height: 12px; }
 .records-table :deep(.p-datatable-column-resizer) { width: 8px; cursor: col-resize; }
 .records-table :deep(.p-datatable-column-resizer:hover) { background: var(--primary-ring); }
-.account-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); font-weight: 600; }
+.name-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bank-icon { width: 26px; height: 26px; flex-shrink: 0; border-radius: 9px; border: 2px solid var(--ink); background: #fff; padding: 2px; object-fit: contain; }
+.account-name { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); font-weight: 600; }
 button.account-name, .amount-button { border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; color: var(--text-main); }
 button.account-name { font-weight: 800; text-align: left; }
 button.account-name:hover { color: var(--primary); text-decoration: underline; }
@@ -247,6 +253,8 @@ button.account-name:hover { color: var(--primary); text-decoration: underline; }
   .records-table :deep(.name-column) { width: 38%; }
    .records-table :deep(.amount-column) { width: 44%; }
    .records-table :deep(.status-column) { width: 18%; }
+   .bank-icon { width: 20px; height: 20px; border-radius: 7px; border-width: 1.5px; }
+   .name-wrap { gap: 5px; }
    .records-table :deep(.p-datatable-thead > tr > th) { font-size: 12px; white-space: nowrap; }
    .records-table :deep(.status-column .p-datatable-sort-icon) { display: none; }
    .amount-value { white-space: nowrap; overflow-wrap: normal; font-size: 14px; }

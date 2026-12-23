@@ -51,9 +51,9 @@ const moodLabel = computed(() => ({ happy: "超開心", normal: "悠閒", sad: "
       <XpBar :progress="state.level.progress" :label="`${state.xp - state.level.levelStartXp} / ${state.level.nextLevelXp - state.level.levelStartXp} XP`" />
       <dl class="hero-stats">
         <div><dt>心情</dt><dd>{{ moodLabel }}</dd></div>
-        <div><dt>🔥 連續記滿</dt><dd>{{ state.streak }} 個月</dd></div>
+        <div><dt>🔥 連續記帳</dt><dd>{{ state.streak }} 個月</dd></div>
         <div><dt>📅 記帳月數</dt><dd>{{ state.recordedMonthCount }}</dd></div>
-        <div><dt>✨ 總經驗</dt><dd>{{ state.xp.toLocaleString() }}</dd></div>
+        <div><dt>⭐ 本月結算</dt><dd>{{ state.selected ? '★'.repeat(state.selected.starCount) + '☆'.repeat(3 - state.selected.starCount) : '未記帳' }}</dd></div>
       </dl>
     </div>
   </section>
