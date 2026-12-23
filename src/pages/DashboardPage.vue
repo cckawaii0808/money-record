@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
+import { fireConfetti } from "../utils/confetti";
 import { storeToRefs } from "pinia";
 import { useRouter } from "vue-router";
 import Skeleton from "primevue/skeleton";
@@ -69,6 +70,20 @@ const trendRows = computed(() => {
     return { month, assetTwd, liabilityTwd, netTwd: assetTwd - liabilityTwd };
   });
 });
+// 創歷史新高：所選月份淨值高於之前所有月份（至少兩個月資料）
+const isNewHigh = computed(() => {
+  if (isLoading.value) return false;
+  const past = trendRows.value.filter((row) => row.month < selectedMonth.value);
+  return past.length > 0 && netWorth.value > 0 && past.every((row) => netWorth.value > row.netTwd);
+});
+// 每個月份只放一次彩帶
+watch(isNewHigh, (high) => {
+  if (!high) return;
+  const key = `mr-celebrated-high-${selectedMonth.value}`;
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  fireConfetti({ origin: { x: 0.5, y: isDesktop.value ? 0.25 : 0.9 } });
+}, { immediate: true });
 const allocation = computed<DonutItem[]>(() => accountRows.value.filter((row) => row.type === "asset").map((row) => ({
   id: row.id, accountName: row.name, category: row.category, currency: row.currency,
   current: row.current, netImpactTwd: row.amountTwd,
@@ -93,7 +108,7 @@ function openRecords(accountIds?: string[]) {
       <template #extra><Button label="更新紀錄" icon="pi pi-arrow-up-right" size="small" @click="openRecords()" /></template>
     </PageHeader>
 
-    <DashboardKpiCard :loading="isLoading" :net-worth="formatTwd(netWorth)" :total-asset="formatTwd(totals.asset)" :total-liability="formatTwd(totals.liability)" :net-worth-value="netWorth" :total-asset-value="totals.asset" :total-liability-value="totals.liability" :delta="delta === null ? undefined : signedTwd(delta)" :delta-value="delta ?? undefined" :delta-pct="deltaPct" :comparison-month="comparisonMonth" />
+    <DashboardKpiCard :loading="isLoading" :net-worth="formatTwd(netWorth)" :total-asset="formatTwd(totals.asset)" :total-liability="formatTwd(totals.liability)" :net-worth-value="netWorth" :total-asset-value="totals.asset" :total-liability-value="totals.liability" :delta="delta === null ? undefined : signedTwd(delta)" :delta-value="delta ?? undefined" :delta-pct="deltaPct" :comparison-month="comparisonMonth" :is-new-high="isNewHigh" />
 
     <div class="overview-grid">
       <NetWorthTrendChart :trend-rows="trendRows" :selected-month="selectedMonth" :loading="isLoading" @select-month="selectedMonth = $event" />
@@ -117,9 +132,9 @@ function openRecords(accountIds?: string[]) {
         <Skeleton v-if="isLoading" width="100%" height="180px" />
         <template v-else>
           <div class="progress-heading"><strong>{{ updatedCount }}<small> / {{ accounts.length }} 帳戶</small></strong><span class="muted-label">{{ progress.toFixed(0) }}%</span></div>
-          <div class="level-track progress-track" role="progressbar" aria-label="所選月份已更新帳戶" :aria-valuenow="updatedCount" :aria-valuemin="0" :aria-valuemax="accounts.length || 1"><span :style="{ width: `${progress}%` }" /></div>
+          <div class="level-track progress-track" :class="{ 'is-complete': accounts.length > 0 && !pendingAccounts.length }" role="progressbar" aria-label="所選月份已更新帳戶" :aria-valuenow="updatedCount" :aria-valuemin="0" :aria-valuemax="accounts.length || 1"><span :style="{ width: `${progress}%` }" /></div>
           <p v-if="!accounts.length" class="empty-state">尚無帳戶，請先至<RouterLink to="/records">每月記錄新增帳戶</RouterLink>。</p>
-          <p v-else-if="!pendingAccounts.length" class="complete-note">所有帳戶皆已有 {{ selectedMonth }} 紀錄。</p>
+          <p v-else-if="!pendingAccounts.length" class="complete-note">✅ 太棒了！所有帳戶皆已有 {{ selectedMonth }} 紀錄。</p>
           <div v-else class="pending-list">
             <button v-for="account in pendingAccounts" :key="account.id" type="button" class="pending-row" @click="openRecords([account.id])"><span>{{ account.name }}<small>{{ account.lastMonth ? `沿用 ${account.lastMonth}` : '尚未記錄' }}</small></span><span class="muted-label">更新 ↗</span></button>
           </div>
@@ -178,7 +193,10 @@ function openRecords(accountIds?: string[]) {
 .progress-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 10px; }
 .progress-heading strong { font-size: 24px; font-weight: 600; }
 .progress-heading small { font-size: 12px; color: var(--text-sub); font-weight: 400; }
-.progress-track > span { background: var(--primary); }
+.progress-track > span { background: var(--primary); transition: width .6s ease; }
+.progress-track.is-complete > span { background: linear-gradient(90deg, var(--primary), var(--chart-asset), var(--primary)); background-size: 200% 100%; animation: progress-shine 2.4s linear infinite; }
+@keyframes progress-shine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .progress-track.is-complete > span { animation: none; } }
 .pending-list { max-height: 168px; overflow-y: auto; }
 .pending-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 9px 0; background: transparent; border: 0; border-bottom: 1px solid var(--line-soft); color: var(--text-main); font-size: 14px; text-align: left; cursor: pointer; }
 .pending-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }

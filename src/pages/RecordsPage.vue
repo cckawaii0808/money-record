@@ -347,6 +347,8 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 .single-edit-content { display: flex; flex-direction: column; gap: 16px; padding-block: 8px; }
 .single-edit-content p { margin: 0; font-size: 13px; line-height: 1.6; }
 @media (max-width: 640px) {
+  /* 底部 Tab Bar + 儲存列的留白 */
+  .records-page--editing { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
   .records-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary-item { padding: 14px; }
   .summary-item:nth-child(3) { border-left: 0; }

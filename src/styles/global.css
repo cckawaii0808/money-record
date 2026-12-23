@@ -132,11 +132,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outli
 @media (max-width: 900px) { .app-topbar__inner { gap: 16px; padding-inline: 18px; } .profile-name { display: none; } .app-navigation a { padding-inline: 10px; } }
 @media (max-width: 640px) {
   .workspace-page { padding: 20px 14px 80px; }
+  .quick-record-footer { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
   .app-topbar__inner { flex-wrap: wrap; gap: 0; padding: 10px 14px 0; }
   .app-brand { font-size: 17px; }
-  .app-navigation { order: 3; width: 100%; margin-top: 8px; justify-content: space-between; }
-  .app-navigation a { padding: 12px 5px; font-size: 13px; gap: 5px; }
-  .app-navigation a.active::after { inset-inline: 5px; }
+  .app-topbar__inner { min-height: 56px; padding-bottom: 10px; }
+  /* 手機改為底部 Tab Bar，方便單手操作 */
+  .app-navigation { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; justify-content: space-around; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface-elev) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line-soft); }
+  .app-navigation a { flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; font-size: 11px; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+  .app-navigation a i { font-size: 19px; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .app-navigation a:hover { background: transparent; }
+  .app-navigation a.active { background: var(--primary-soft); }
+  .app-navigation a.active i { transform: translateY(-2px) scale(1.12); }
+  .app-navigation a.active::after { display: none; }
+  .app-navigation a:active i { transform: scale(.88); }
+  .workspace-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .app-user-actions { margin-left: auto; }
 }
 
