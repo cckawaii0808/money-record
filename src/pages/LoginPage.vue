@@ -37,7 +37,7 @@ async function handleLogin() {
       <!-- 招財貓吉祥物 -->
       <div class="login-cat"><MascotCat mood="happy" :stage="3" :size="150" /></div>
       <p class="login-eyebrow">🐾 一起養一隻會存錢的貓</p>
-      <h1 id="login-heading" class="login-title">招財喵記帳</h1>
+      <h1 id="login-heading" class="login-title">資金記錄</h1>
       <p class="login-subtitle">每個月把帳戶餘額餵給小招，<br />存糧越多，牠就長得越大！</p>
       <div class="login-features" aria-label="功能">
         <span><b aria-hidden="true">🥫</b>每月餵食</span>
@@ -53,7 +53,7 @@ async function handleLogin() {
       <button
         class="login-btn"
         type="button"
-        aria-label="使用 Google 帳號登入招財喵記帳"
+        aria-label="使用 Google 帳號登入資金記錄"
         :aria-busy="loading"
         :class="{ 'login-btn--loading': loading }"
         :disabled="loading"
@@ -91,7 +91,7 @@ async function handleLogin() {
       </button>
 
       <!-- 版權 -->
-      <p class="login-footer">© {{ new Date().getFullYear() }} 招財喵記帳 · MoneyRecord</p>
+      <p class="login-footer">© {{ new Date().getFullYear() }} MoneyRecord</p>
     </section>
   </main>
 </template>

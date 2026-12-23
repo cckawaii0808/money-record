@@ -46,9 +46,9 @@ const navItems = [
     <template v-if="showNav">
       <header class="app-topbar">
         <div class="app-topbar__inner">
-          <RouterLink to="/dashboard" class="app-brand" aria-label="招財喵記帳 小窩">
+          <RouterLink to="/dashboard" class="app-brand" aria-label="Money Record 資產總覽">
             <span class="app-brand__mark"><MascotCat :mood="game.mood" :stage="game.level.stage" :size="40" :animated="false" /></span>
-            <span>招財<span class="app-brand__secondary">喵</span></span>
+            <span>Money<span class="app-brand__secondary"> Record</span></span>
           </RouterLink>
           <nav class="app-navigation" aria-label="主要選單">
             <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: route.path === item.path }" :aria-label="item.full" :title="item.full">
