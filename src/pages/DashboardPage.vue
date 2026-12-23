@@ -15,6 +15,8 @@ import PageHeader from "../components/common/PageHeader.vue";
 import MonthNavigator from "../components/common/MonthNavigator.vue";
 import Button from "primevue/button";
 import { amountColor } from "../utils/valueColors";
+import MascotHero from "../components/game/MascotHero.vue";
+import QuestBoard from "../components/game/QuestBoard.vue";
 
 const { isDesktop } = useIsDesktop();
 const store = useAssetManagerStore();
@@ -103,10 +105,12 @@ function openRecords(accountIds?: string[]) {
 
 <template>
   <div class="workspace-page dashboard-page" :class="{ 'dashboard-page--desktop': isDesktop }">
-    <PageHeader title="資產總覽">
+    <PageHeader title="小窩" subtitle="資產總覽" emoji="🏠">
       <MonthNavigator :modelValue="selectedMonth" :months="months" @update:modelValue="selectedMonth = $event" />
-      <template #extra><Button label="更新紀錄" icon="pi pi-arrow-up-right" size="small" @click="openRecords()" /></template>
+      <template #extra><Button label="去餵罐罐" icon="pi pi-arrow-up-right" size="small" @click="openRecords()" /></template>
     </PageHeader>
+
+    <MascotHero class="dashboard-hero" />
 
     <DashboardKpiCard :loading="isLoading" :net-worth="formatTwd(netWorth)" :total-asset="formatTwd(totals.asset)" :total-liability="formatTwd(totals.liability)" :net-worth-value="netWorth" :total-asset-value="totals.asset" :total-liability-value="totals.liability" :delta="delta === null ? undefined : signedTwd(delta)" :delta-value="delta ?? undefined" :delta-pct="deltaPct" :comparison-month="comparisonMonth" :is-new-high="isNewHigh" />
 
@@ -117,7 +121,8 @@ function openRecords(accountIds?: string[]) {
 
     <div class="detail-grid">
       <section class="workspace-panel detail-panel debt-panel" :aria-busy="isLoading">
-        <h2 class="section-heading">債務比例水位</h2>
+        <h2 class="section-heading">🧶 負債毛線球</h2>
+        <p class="panel-caption muted-label">債務比例水位（負債 ÷ 資產）</p>
         <Skeleton v-if="isLoading" width="100%" height="100px" />
         <template v-else>
           <strong class="ratio-value" :class="amountColor(debtRatio)">{{ debtRatio === null ? '—' : `${debtRatio.toFixed(1)}%` }}</strong>
@@ -128,7 +133,7 @@ function openRecords(accountIds?: string[]) {
       </section>
 
       <section class="workspace-panel detail-panel update-panel" :aria-busy="isLoading">
-        <div class="toolbar panel-heading"><h2 class="section-heading">本月更新進度</h2><span class="muted-label">{{ selectedMonth }}</span></div>
+        <div class="toolbar panel-heading"><h2 class="section-heading">🥫 本月餵食進度</h2><span class="muted-label">{{ selectedMonth }}</span></div>
         <Skeleton v-if="isLoading" width="100%" height="180px" />
         <template v-else>
           <div class="progress-heading"><strong>{{ updatedCount }}<small> / {{ accounts.length }} 帳戶</small></strong><span class="muted-label">{{ progress.toFixed(0) }}%</span></div>
@@ -136,11 +141,13 @@ function openRecords(accountIds?: string[]) {
           <p v-if="!accounts.length" class="empty-state">尚無帳戶，請先至<RouterLink to="/records">每月記錄新增帳戶</RouterLink>。</p>
           <p v-else-if="!pendingAccounts.length" class="complete-note">✅ 太棒了！所有帳戶皆已有 {{ selectedMonth }} 紀錄。</p>
           <div v-else class="pending-list">
-            <button v-for="account in pendingAccounts" :key="account.id" type="button" class="pending-row" @click="openRecords([account.id])"><span>{{ account.name }}<small>{{ account.lastMonth ? `沿用 ${account.lastMonth}` : '尚未記錄' }}</small></span><span class="muted-label">更新 ↗</span></button>
+            <button v-for="account in pendingAccounts" :key="account.id" type="button" class="pending-row" @click="openRecords([account.id])"><span>{{ account.name }}<small>{{ account.lastMonth ? `沿用 ${account.lastMonth}` : '尚未記錄' }}</small></span><span class="feed-chip">餵食 🐟</span></button>
           </div>
            <button v-if="pendingAccounts.length" type="button" class="text-button" @click="router.push({ path: '/records', query: { pending: '1' } })">更新全部待補帳戶 →</button>
         </template>
       </section>
+
+      <QuestBoard :month="selectedMonth" :loading="isLoading" class="quest-panel" />
     </div>
 
     <footer class="fx-note">
@@ -165,9 +172,12 @@ function openRecords(accountIds?: string[]) {
 .month-navigation option { background: var(--surface); color: var(--text-main); }
 .action-button { padding: 8px 12px; background: var(--primary); color: var(--surface); border: 1px solid var(--primary); border-radius: 6px; font-size: 14px; cursor: pointer; }
 .data-note { font-size: 13px; color: var(--text-sub); margin: 9px 0 16px; line-height: 1.6; }
-.overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: stretch; margin-top: 18px; }
-.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: stretch; }
-.detail-panel { min-width: 0; padding: 18px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-soft); box-shadow: none; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-top: 18px; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; align-items: stretch; }
+.dashboard-hero { margin-bottom: 18px; }
+.panel-caption { font-size: 12px; margin: 4px 0 0; }
+.feed-chip { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--peach-soft); border: 1.5px solid var(--ink); color: var(--text-main); }
+.detail-panel { min-width: 0; padding: 18px; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-heading > span { font-size: 13px; }
 .panel-description, .panel-footnote { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; color: var(--text-sub); }
@@ -182,38 +192,38 @@ function openRecords(accountIds?: string[]) {
 .movement-value strong { font-size: 15px; font-weight: 550; }
 .positive { color: var(--positive); }
 .negative { color: var(--negative); }
-.ratio-value { display: block; font-size: 30px; font-weight: 600; margin: 12px 0 16px; font-variant-numeric: tabular-nums; }
-.level-track { height: 6px; background: var(--app-bg); border-radius: 3px; overflow: hidden; }
-.level-track > span { display: block; height: 100%; background: var(--text-sub); }
+.ratio-value { display: block; font-size: 32px; font-weight: 900; margin: 12px 0 16px; font-variant-numeric: tabular-nums; }
+.level-track { height: 16px; background: var(--app-bg); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.level-track > span { display: block; height: 100%; background: var(--lilac); border-radius: 999px; }
 .level-labels { display: flex; justify-content: space-between; color: var(--text-sub); font-size: 10px; margin-top: 5px; }
 .debt-totals { margin: 18px 0 0; font-size: 12px; }
 .debt-totals > div { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .debt-totals dt { color: var(--text-sub); }
 .debt-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
 .progress-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 10px; }
-.progress-heading strong { font-size: 24px; font-weight: 600; }
+.progress-heading strong { font-size: 26px; font-weight: 900; }
 .progress-heading small { font-size: 12px; color: var(--text-sub); font-weight: 400; }
-.progress-track > span { background: var(--primary); transition: width .6s ease; }
+.progress-track > span { background: var(--peach); transition: width .6s ease; }
 .progress-track.is-complete > span { background: linear-gradient(90deg, var(--primary), var(--chart-asset), var(--primary)); background-size: 200% 100%; animation: progress-shine 2.4s linear infinite; }
 @keyframes progress-shine { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .progress-track.is-complete > span { animation: none; } }
 .pending-list { max-height: 168px; overflow-y: auto; }
-.pending-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 9px 0; background: transparent; border: 0; border-bottom: 1px solid var(--line-soft); color: var(--text-main); font-size: 14px; text-align: left; cursor: pointer; }
+.pending-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; border-radius: 12px; background: transparent; border: 0; border-bottom: 2px dotted var(--line-strong); color: var(--text-main); font-size: 14px; text-align: left; cursor: pointer; }
 .pending-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .pending-row > span:last-child { white-space: nowrap; font-size: 11px; }
 .pending-row small { display: block; color: var(--text-sub); font-size: 12px; margin-top: 3px; }
 .complete-note { color: var(--primary); font-size: 12px; padding: 16px 0; }
-.text-button { border: 0; background: transparent; color: var(--primary); font-size: 12px; padding: 12px 0 0; cursor: pointer; }
-.fx-note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; color: var(--text-sub); font-size: 12px; line-height: 1.7; margin-top: 16px; }
+.text-button { border: 0; background: transparent; color: var(--primary); font-size: 13px; font-weight: 800; padding: 12px 0 0; cursor: pointer; }
+.fx-note { padding: 10px 14px; border-radius: 16px; background: var(--surface); border: 2px dashed var(--line-strong); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; color: var(--text-sub); font-size: 12px; line-height: 1.7; margin-top: 16px; }
 button:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .movement-row:hover, .pending-row:hover { background: var(--app-bg); }
-@media (max-width: 1100px) { .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .movement-panel { grid-column: 1 / -1; } }
+@media (max-width: 1100px) { .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quest-panel { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .dashboard-header { gap: 12px; }
   .dashboard-header h1 { font-size: 21px; }
   .header-actions { width: 100%; justify-content: space-between; }
   .overview-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .detail-grid { margin-top: 12px; }
-  .movement-panel { grid-column: auto; }
+  .quest-panel { grid-column: auto; }
 }
 </style>

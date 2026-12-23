@@ -200,7 +200,7 @@ const chartOptions = computed(() => ({
   <section class="workspace-panel trend-panel" aria-labelledby="investment-trend-heading" :aria-busy="loading">
     <div class="trend-heading">
       <div>
-        <h2 id="investment-trend-heading" class="section-heading">股票資產變化</h2>
+        <h2 id="investment-trend-heading" class="section-heading">🌿 貓薄荷成長紀錄</h2>
       </div>
 
       <div class="flex flex-col gap-2 lg:items-end">
@@ -267,10 +267,10 @@ const chartOptions = computed(() => ({
 <style scoped>
 .trend-panel { margin-top: 16px; padding: 20px; }
 .trend-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
-.trend-heading h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text-main); }
+.trend-heading h2 { margin: 0 0 6px; font-size: 17px; font-weight: 900; color: var(--text-main); }
 .trend-heading p { margin: 0; font-size: 12px; line-height: 1.7; }
 .trend-ranges { display: flex; flex-wrap: wrap; gap: 4px; }
-.trend-ranges :deep(.p-button) { border-radius: 5px; padding: 5px 9px; font-size: 11px; box-shadow: none; }
+.trend-ranges :deep(.p-button) { border-radius: 999px; padding: 5px 9px; font-size: 11px; box-shadow: none; }
 .trend-date { height: 34px; max-width: 100%; padding: 0 8px; border: 1px solid var(--line-soft); border-radius: 5px; background: var(--surface); color: var(--text-main); font: inherit; font-size: 12px; color-scheme: light dark; }
 .trend-date:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .trend-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-block: 14px; border-block: 1px solid var(--line-soft); }
@@ -279,7 +279,7 @@ const chartOptions = computed(() => ({
 .text-main { color: var(--text-main); }
 .trend-note { font-size: 11px; line-height: 1.7; margin: 12px 0 16px; }
 .trend-chart { position: relative; height: 280px; min-height: 0; }
-.trend-empty { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; border: 1px dashed var(--line-soft); border-radius: 6px; color: var(--text-sub); font-size: 13px; text-align: center; line-height: 1.7; }
+.trend-empty { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; border: 2px dashed var(--line-strong); border-radius: 16px; color: var(--text-sub); font-size: 13px; text-align: center; line-height: 1.7; }
 @media (max-width: 900px) { .trend-heading { flex-direction: column; } }
 @media (max-width: 640px) {
   .trend-panel { padding: 16px; }

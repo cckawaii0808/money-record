@@ -39,6 +39,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: "/achievements",
+      name: "achievements",
+      component: () => import("../pages/AchievementsPage.vue"),
+      meta: { requiresAuth: true }
+    },
+    {
       path: "/settings",
       redirect: "/records"
     }

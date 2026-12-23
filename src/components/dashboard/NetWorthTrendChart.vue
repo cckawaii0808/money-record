@@ -84,7 +84,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
 <template>
   <section class="workspace-panel trend-panel" :aria-busy="loading">
     <div class="toolbar trend-heading">
-      <div><h2 class="section-heading">資產水位</h2><p class="muted-label">折合台幣・{{ visibleRows[0]?.month ?? '尚無紀錄' }}<template v-if="visibleRows.length"> — {{ visibleRows.at(-1)?.month }}</template></p></div>
+      <div><h2 class="section-heading">📈 存糧水位</h2><p class="muted-label">折合台幣・{{ visibleRows[0]?.month ?? '尚無紀錄' }}<template v-if="visibleRows.length"> — {{ visibleRows.at(-1)?.month }}</template></p></div>
       <div class="segmented-control" aria-label="水位期間">
         <button v-for="option in ranges" :key="option.value" type="button" :class="{ active: range === option.value }" :aria-pressed="range === option.value" @click="range = option.value">{{ option.label }}</button>
       </div>
@@ -106,7 +106,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
 </template>
 
 <style scoped>
-.trend-panel { min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px; box-shadow: none; }
+.trend-panel { min-width: 0; padding: 18px; }
 .trend-heading, .trend-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .trend-heading p { margin: 4px 0 0; font-size: 13px; }
 .trend-controls { margin: 14px 0 10px; }
@@ -115,7 +115,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
 .trend-chart { position: absolute; inset: 0; height: 100%; width: 100%; }
 .empty-state { padding-top: 80px; text-align: center; font-size: 13px; color: var(--text-sub); }
 .month-shortcuts { display: flex; gap: 4px; overflow-x: auto; margin-top: 8px; }
-.month-shortcuts button { border: 0; background: transparent; padding: 4px 7px; font-size: 12px; white-space: nowrap; color: var(--text-sub); cursor: pointer; border-radius: 4px; }
+.month-shortcuts button { border: 0; background: transparent; padding: 4px 7px; font-size: 12px; white-space: nowrap; color: var(--text-sub); cursor: pointer; border-radius: 999px; font-weight: 700; }
 .month-shortcuts button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); }
 button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 </style>

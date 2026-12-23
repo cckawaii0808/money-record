@@ -50,7 +50,7 @@ function goNext() {
 
 <template>
   <div
-    class="inline-flex items-center bg-[var(--surface)] px-1 rounded-md border border-[var(--line-soft)]"
+    class="month-nav inline-flex items-center px-1"
   >
     <Button
       icon="pi pi-chevron-left"
@@ -62,9 +62,9 @@ function goNext() {
       @click="goPrevious"
     />
     <span
-      class="w-24 text-center text-[15px] font-bold text-[var(--text-main)] tabular-nums select-none"
+      class="w-28 text-center text-[15px] font-extrabold text-[var(--text-main)] tabular-nums select-none"
     >
-      {{ modelValue }}
+      📅 {{ modelValue }}
     </span>
     <Button
       icon="pi pi-chevron-right"
@@ -77,3 +77,7 @@ function goNext() {
     />
   </div>
 </template>
+
+<style scoped>
+.month-nav { background: var(--surface-elev); border: var(--outline); border-radius: 999px; box-shadow: var(--shadow-hard-sm); }
+</style>

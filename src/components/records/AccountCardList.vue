@@ -189,10 +189,10 @@ defineExpose({ focusAmount });
 .records-table-wrap { min-width: 0; }
 .records-table { width: 100%; font-size: 15px; }
 .records-table :deep(.p-datatable-table) { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.records-table :deep(.p-datatable-thead > tr > th), .records-table :deep(.p-datatable-tbody > tr > td) { box-sizing: border-box; height: 36px; padding: 3px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
-.records-table :deep(.p-datatable-thead > tr > th) { color: var(--text-sub); font-size: 13px; font-weight: 600; background: var(--app-bg); }
+.records-table :deep(.p-datatable-thead > tr > th), .records-table :deep(.p-datatable-tbody > tr > td) { box-sizing: border-box; height: 36px; padding: 3px 10px; border-bottom: 2px dotted var(--line-soft); vertical-align: middle; }
+.records-table :deep(.p-datatable-thead > tr > th) { color: var(--text-sub); font-size: 13px; font-weight: 800; background: var(--butter-soft); border-bottom: 2px solid var(--ink); }
 .records-table :deep(.p-datatable-tbody > tr > td) { font-size: 15px; }
-.records-table :deep(.p-datatable-tbody > tr:hover) { background: var(--app-bg); }
+.records-table :deep(.p-datatable-tbody > tr:hover) { background: var(--peach-soft); }
 .records-table :deep(.name-column) { width: 24%; text-align: left; }
 .records-table :deep(.category-column) { width: 18%; }
 .records-table :deep(.type-column) { width: 10%; }
@@ -209,9 +209,9 @@ defineExpose({ focusAmount });
 .records-table :deep(.p-datatable-column-resizer:hover) { background: var(--primary-ring); }
 .account-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); font-weight: 600; }
 button.account-name, .amount-button { border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; color: var(--text-main); }
-button.account-name { font-weight: 600; text-align: left; }
+button.account-name { font-weight: 800; text-align: left; }
 button.account-name:hover { color: var(--primary); text-decoration: underline; }
-.amount-button, .amount-editor { display: flex; align-items: center; gap: 5px; width: min(100%, 180px); min-height: 30px; margin-inline: auto; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.amount-button, .amount-editor { display: flex; align-items: center; gap: 5px; width: min(100%, 180px); min-height: 30px; margin-inline: auto; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface-elev); font-variant-numeric: tabular-nums; }
 .amount-button { border-color: transparent; background: transparent; }
 .amount-button:hover { background: var(--app-bg); }
 .amount-button:focus-visible, .amount-editor:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
@@ -220,14 +220,14 @@ button.account-name:hover { color: var(--primary); text-decoration: underline; }
 .amount-prefix { flex-shrink: 0; color: var(--text-sub); font-size: 13px; font-weight: 400; }
 .amount-editor.invalid-input { border-color: var(--negative); }
 .amount-disabled { opacity: .6; }
-.category-tag { max-width: 100%; padding: 2px 7px; background: color-mix(in srgb, var(--category-color) 12%, var(--surface)); color: color-mix(in srgb, var(--category-color) 70%, var(--text-main)); border: 1px solid color-mix(in srgb, var(--category-color) 32%, var(--line-soft)); border-radius: 4px; font-size: 13px; font-weight: 500; }
+.category-tag { max-width: 100%; padding: 2px 7px; background: color-mix(in srgb, var(--category-color) 12%, var(--surface)); color: color-mix(in srgb, var(--category-color) 70%, var(--text-main)); border: 1.5px solid color-mix(in srgb, var(--category-color) 50%, var(--ink)); border-radius: 999px; font-size: 12px; font-weight: 700; }
 .category-tag :deep(.p-tag-label) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .type-tag { font-size: 12px; padding: 2px 6px; white-space: nowrap; }
 .records-table :deep(.currency-badge) { font-size: 12px; }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .delta-positive { color: var(--positive); }
 .delta-negative { color: var(--negative); }
-.record-status { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: transparent; font-size: 17px; cursor: help; }
+.record-status { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 17px; cursor: help; }
 .record-status:hover, .record-status:focus-visible { background: var(--app-bg); }
 .status-filled { color: var(--positive); }
 .status-pending { color: var(--warn); }
@@ -244,9 +244,13 @@ button.account-name:hover { color: var(--primary); text-decoration: underline; }
 .mobile-meta { display: none; }
 @media (max-width: 640px) {
    .records-table :deep(.category-column), .records-table :deep(.type-column), .records-table :deep(.delta-column) { display: none; }
-  .records-table :deep(.name-column) { width: 40%; }
-   .records-table :deep(.amount-column) { width: 39%; }
-   .records-table :deep(.status-column) { width: 21%; }
+  .records-table :deep(.name-column) { width: 38%; }
+   .records-table :deep(.amount-column) { width: 44%; }
+   .records-table :deep(.status-column) { width: 18%; }
+   .records-table :deep(.p-datatable-thead > tr > th) { font-size: 12px; white-space: nowrap; }
+   .records-table :deep(.status-column .p-datatable-sort-icon) { display: none; }
+   .amount-value { white-space: nowrap; overflow-wrap: normal; font-size: 14px; }
+   .amount-prefix { font-size: 11px; }
    .amount-button, .amount-editor { gap: 5px; }
   .records-table :deep(.p-datatable-thead > tr > th), .records-table :deep(.p-datatable-tbody > tr > td) { padding: 7px 8px; }
   .mobile-meta { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 4px; font-size: 12px; font-weight: 400; }

@@ -429,33 +429,42 @@ onMounted(() => {
   refreshPrices();
   initStockCache();
 });
+
+/** 依報酬率把持股畫成不同成長階段的植物 */
+function plantOf(pct: number | null) {
+  if (pct === null) return "🌰";
+  if (pct < 0) return "🥀";
+  if (pct < 10) return "🌱";
+  if (pct < 30) return "🌿";
+  return "🌳";
+}
 </script>
 
 <template>
   <div class="workspace-page investments-page">
-    <PageHeader title="投資組合">
+    <PageHeader title="貓薄荷田" subtitle="投資組合・每檔持股都是一株植物，報酬越高長得越茂盛" emoji="🌿">
         <Button :label="isDesktop ? '更新報價' : ''" aria-label="更新投資報價並建立快照" icon="pi pi-sync" severity="secondary" outlined size="small" :loading="isRefreshingAll" @click="refreshPrices" />
         <Button :label="isDesktop ? '同步帳戶' : ''" aria-label="同步投資市值至本月帳戶" icon="pi pi-cloud-upload" severity="secondary" outlined size="small" @click="openSync" />
     </PageHeader>
 
     <section class="workspace-panel portfolio-overview" aria-label="投資總覽">
       <div>
-        <div class="muted-label">總市值 · TWD</div>
+        <div class="muted-label">🌳 總市值 · TWD</div>
         <div class="portfolio-total" :class="amountColor(totalTwd)">{{ fmt(totalTwd) }}</div>
       </div>
       <div>
-        <div class="muted-label">總投入成本 · TWD</div>
+        <div class="muted-label">🪴 總投入成本 · TWD</div>
         <div class="portfolio-number" :class="amountColor(totalCostTwd)">{{ fmt(totalCostTwd) }}</div>
       </div>
       <div>
-        <div class="muted-label">未實現損益 · TWD</div>
+        <div class="muted-label">🍃 未實現損益 · TWD</div>
         <div class="portfolio-number" :class="changeColor(totalPnlTwd)">{{ fmtSigned(totalPnlTwd) }}</div>
         <div class="text-xs tabular-nums" :class="changeColor(totalPnlRate)">{{ fmtRate(totalPnlRate) }}</div>
       </div>
     </section>
 
     <div class="holdings-toolbar">
-      <span class="section-heading">持倉明細</span>
+      <span class="section-heading">🌱 種子清單・持倉明細</span>
       <div class="currency-switch" role="group" aria-label="持倉金額顯示幣別">
         <button type="button" :aria-pressed="displayCurrency === 'native'" @click="displayCurrency = 'native'">原幣</button>
         <button type="button" :aria-pressed="displayCurrency === 'twd'" @click="displayCurrency = 'twd'">折台幣</button>
@@ -476,7 +485,7 @@ onMounted(() => {
           <span class="muted-label">{{ displayCurrency === 'twd' ? '折台幣市值' : '原幣市值' }}</span>
         </div>
         <div v-if="!g.count" class="holdings-empty">
-          <p>尚無{{ g.label }}標的</p>
+          <p>🌰 這塊田還沒種東西</p>
           <span class="muted-label">新增持倉後即可追蹤市值與損益。</span>
         </div>
         <div v-else class="holdings-table-wrap" tabindex="0" :aria-label="`${g.label}持倉表格，可橫向捲動`">
@@ -487,7 +496,7 @@ onMounted(() => {
               <tr v-for="h in (g.market === 'TW' ? twItems : usItems)" :key="h.id">
                 <td>
                   <button type="button" class="holding-name" :aria-label="`編輯 ${h.name || h.symbol} 投資`" @click="openEdit(h)">
-                    <span class="holding-symbol">{{ fmtSymbol(h.symbol) }}</span>
+                    <span class="holding-symbol"><span class="plant" aria-hidden="true">{{ plantOf(h.gainLossPct) }}</span>{{ fmtSymbol(h.symbol) }}</span>
                     <span>{{ h.name || h.symbol }}</span>
                   </button>
                   <div class="holding-detail"><span :class="amountColor(h.quantity)">{{ h.quantity.toLocaleString('zh-TW') }}</span> 股・{{ h.currency }}</div>
@@ -653,36 +662,39 @@ onMounted(() => {
 .investment-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .investment-intro h1 { margin: 0 0 6px; font-size: 24px; font-weight: 650; }
 .investment-intro p, .holdings-toolbar p, .market-heading p { margin: 0; font-size: 12px; line-height: 1.6; }
-.portfolio-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
-.portfolio-overview > div { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; min-width: 0; }
-.portfolio-overview > div + div { border-left: 1px solid var(--line-soft); }
-.portfolio-overview .muted-label { font-size: 13px; line-height: 20px; }
-.portfolio-total, .portfolio-number { font-size: 26px; line-height: 1.25; font-weight: 650; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.portfolio-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.portfolio-overview > div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; min-width: 0; border: var(--outline); border-radius: var(--radius-lg); box-shadow: var(--shadow-hard); background: var(--mint-soft); }
+.portfolio-overview > div:nth-child(2) { background: var(--butter-soft); }
+.portfolio-overview > div:nth-child(3) { background: var(--sky-soft); }
+.portfolio-overview .muted-label { font-size: 13px; line-height: 20px; font-weight: 700; }
+.portfolio-total, .portfolio-number { font-size: 25px; line-height: 1.25; font-weight: 900; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .text-main, :deep(.text-main) { color: var(--text-main); }
 .holdings-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 12px; }
-.currency-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--app-bg); flex-shrink: 0; }
-.currency-switch button { border: 0; border-radius: 4px; padding: 6px 12px; background: transparent; color: var(--text-sub); font: inherit; font-size: 12px; cursor: pointer; }
-.currency-switch button[aria-pressed="true"] { background: var(--surface); color: var(--text-main); box-shadow: 0 1px 2px rgb(0 0 0 / 4%); }
+.currency-switch { display: inline-flex; padding: 3px; border: var(--outline); border-radius: 999px; background: var(--app-bg); flex-shrink: 0; }
+.currency-switch button { border: 0; border-radius: 999px; font-weight: 700 !important; padding: 6px 12px; background: transparent; color: var(--text-sub); font: inherit; font-size: 12px; cursor: pointer; }
+.currency-switch button[aria-pressed="true"] { background: var(--butter); color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
 .holdings-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .holdings-panel { min-width: 0; overflow: hidden; padding: 0; }
-.market-heading { padding: 16px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.market-heading h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.market-heading { padding: 16px 16px 8px; background: linear-gradient(180deg, var(--mint-soft), transparent); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.market-heading h2 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
 .market-total { display: flex; gap: 8px; align-items: baseline; padding: 0 16px 14px; }
-.market-total strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.market-total strong { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .market-total span { font-size: 11px; }
-.holdings-empty { padding: 28px 16px; border-top: 1px solid var(--line-soft); text-align: center; font-size: 13px; }
+.holdings-empty { padding: 28px 16px; border-top: 2px dashed var(--line-strong); font-weight: 700; text-align: center; font-size: 13px; }
 .holdings-empty p { margin: 0 0 6px; }
 .holdings-table-wrap { overflow-x: auto; }
 .holdings-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.holdings-table th { padding: 8px 12px; background: var(--app-bg); color: var(--text-sub); text-align: left; font-weight: 500; white-space: nowrap; }
-.holdings-table td { padding: 12px; border-top: 1px solid var(--line-soft); vertical-align: top; }
+.holdings-table th { padding: 8px 12px; background: var(--butter-soft); border-block: 2px solid var(--ink); color: var(--text-sub); text-align: left; font-weight: 800; white-space: nowrap; }
+.holdings-table td { padding: 12px; border-top: 2px dotted var(--line-soft); vertical-align: top; }
 .holdings-table th:nth-child(2) { text-align: right; }
 .holdings-table th:last-child { width: 76px; }
-.holding-name { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 0; background: none; color: var(--text-main); padding: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
-.holding-symbol { font-size: 11px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.holding-name { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 0; background: none; color: var(--text-main); padding: 0; font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.plant { font-size: 16px; margin-right: 4px; display: inline-block; transition: transform .3s; }
+.holding-name:hover .plant { transform: rotate(-12deg) scale(1.2); }
+.holding-symbol { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .holding-detail { color: var(--text-sub); font-size: 13px; line-height: 1.6; margin-top: 3px; }
 .holding-value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.holding-value strong { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.holding-value strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 4px; }
 .holding-rate { display: block; font-size: 11px; margin-top: 2px; }
 .investment-form :deep(.p-inputnumber-input) { min-width: 0; }
 button:focus-visible, .holdings-table-wrap:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
@@ -691,11 +703,10 @@ button:focus-visible, .holdings-table-wrap:focus-visible { outline: 2px solid va
   .investment-intro { align-items: flex-start; gap: 8px; }
   .investment-intro h1 { font-size: 22px; }
   .portfolio-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portfolio-overview > div { padding: 14px; }
-  .portfolio-overview > div:nth-child(2) { border-left: 0; }
-  .portfolio-overview > div:not(:first-child) { border-top: 1px solid var(--line-soft); }
+  .portfolio-overview { gap: 10px; }
+  .portfolio-overview > div { padding: 12px; }
   .portfolio-overview > div:first-child { grid-column: 1 / -1; }
-  .portfolio-total, .portfolio-number { font-size: 22px; }
+  .portfolio-total, .portfolio-number { font-size: clamp(16px, 5vw, 22px); }
   .holdings-toolbar { align-items: flex-start; }
   .holdings-table { min-width: 430px; }
 }

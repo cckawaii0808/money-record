@@ -6,6 +6,7 @@
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "../composables/useAuth";
+import MascotCat from "../components/game/MascotCat.vue";
 
 const router = useRouter();
 const { loginWithGoogle, user } = useAuth();
@@ -33,21 +34,16 @@ async function handleLogin() {
 <template>
   <main class="login-bg">
     <section class="workspace-panel login-card" aria-labelledby="login-heading">
-      <!-- Logo 圖示 -->
-      <div class="login-logo">
-        <i class="pi pi-wallet login-logo-icon" aria-hidden="true" />
+      <!-- 招財貓吉祥物 -->
+      <div class="login-cat"><MascotCat mood="happy" :stage="3" :size="150" /></div>
+      <p class="login-eyebrow">🐾 一起養一隻會存錢的貓</p>
+      <h1 id="login-heading" class="login-title">招財喵記帳</h1>
+      <p class="login-subtitle">每個月把帳戶餘額餵給小招，<br />存糧越多，牠就長得越大！</p>
+      <div class="login-features" aria-label="功能">
+        <span><b aria-hidden="true">🥫</b>每月餵食</span>
+        <span><b aria-hidden="true">🌿</b>投資種田</span>
+        <span><b aria-hidden="true">🎖️</b>成就徽章</span>
       </div>
-
-      <!-- 標題 -->
-      <p class="login-eyebrow">個人金融工作台</p>
-      <h1 id="login-heading" class="login-title">資金記錄</h1>
-      <p class="login-subtitle">整理每月帳戶餘額與投資持倉，<br />清楚掌握資產變化。</p>
-      <div class="login-features" aria-label="工作台功能">
-        <span><i class="pi pi-list" aria-hidden="true"></i>每月記錄</span>
-        <span><i class="pi pi-chart-line" aria-hidden="true"></i>投資追蹤</span>
-        <span><i class="pi pi-wallet" aria-hidden="true"></i>資產總覽</span>
-      </div>
-
       <!-- 錯誤訊息提示框 -->
       <div v-if="errorMsg" class="login-error" role="alert">
         {{ errorMsg }}
@@ -57,7 +53,7 @@ async function handleLogin() {
       <button
         class="login-btn"
         type="button"
-        aria-label="使用 Google 帳號登入資金記錄"
+        aria-label="使用 Google 帳號登入招財喵記帳"
         :aria-busy="loading"
         :class="{ 'login-btn--loading': loading }"
         :disabled="loading"
@@ -95,130 +91,31 @@ async function handleLogin() {
       </button>
 
       <!-- 版權 -->
-      <p class="login-footer">© {{ new Date().getFullYear() }} MoneyRecord</p>
+      <p class="login-footer">© {{ new Date().getFullYear() }} 招財喵記帳 · MoneyRecord</p>
     </section>
   </main>
 </template>
 
 <style scoped>
-/* ===== 全螢幕置中背景 ===== */
-.login-bg {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--app-bg);
-  padding: 20px;
-}
-
-/* ===== 登入卡片 ===== */
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--surface);
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-  padding: 32px;
-  text-align: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
-}
-
-/* ===== Logo ===== */
-.login-logo {
-  width: 40px;
-  height: 40px;
-  background: var(--primary-soft);
-  border: 1px solid var(--line-soft);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 18px;
-}
-
-.login-logo-icon {
-  font-size: 19px;
-  color: var(--primary);
-}
-
-/* ===== 標題文字 ===== */
-.login-title {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-  font-weight: 650;
-  color: var(--text-main);
-}
-
-.login-subtitle {
-  margin: 0 0 20px;
-  font-size: 0.875rem;
-  color: var(--text-sub);
-  line-height: 1.7;
-}
-
-.login-eyebrow { margin: 0 0 8px; font-size: 11px; color: var(--text-sub); letter-spacing: 0.08em; }
-.login-features { display: flex; justify-content: space-between; gap: 8px; padding: 14px 0; margin-bottom: 22px; border-block: 1px solid var(--line-soft); color: var(--text-sub); font-size: 11px; }
-.login-features span { display: flex; align-items: center; gap: 5px; }
-
-/* ===== 錯誤訊息 ===== */
-.login-error {
-  background: rgba(220, 38, 38, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.2);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  color: var(--negative);
-  margin-bottom: 16px;
-  text-align: left;
-}
-
-/* ===== Google 登入按鈕 ===== */
-.login-btn {
-  width: 100%;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: var(--surface);
-  color: var(--text-main);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    opacity 0.2s;
-  font-family: inherit;
-}
-
-.login-btn:hover:not(:disabled) {
-  background: var(--app-bg);
-}
-
-.login-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-/* 載入中狀態 */
-.login-btn--loading,
-.login-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.login-btn-icon {
-  flex-shrink: 0;
-}
-
-/* ===== 版權文字 ===== */
-.login-footer {
-  margin: 24px 0 0;
-  font-size: 12px;
-  color: var(--text-sub);
-}
-
-@media (max-width: 400px) { .login-card { padding: 24px 20px; } }
+.login-bg { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 20% 15%, var(--peach-soft), transparent 40%), radial-gradient(circle at 85% 80%, var(--mint-soft), transparent 45%), var(--app-bg-pattern), var(--app-bg); }
+.login-card { width: 100%; max-width: 420px; margin-top: 70px; padding: 28px 32px 24px; text-align: center; position: relative; }
+.login-cat { display: flex; justify-content: center; margin: -86px 0 4px; }
+.login-cat :deep(svg) { filter: drop-shadow(0 4px 0 rgba(0,0,0,.08)); }
+.login-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--primary); }
+.login-title { margin: 0 0 8px; font-size: 32px; font-weight: 900; color: var(--text-main); }
+.login-subtitle { margin: 0 0 18px; font-size: 15px; font-weight: 700; color: var(--text-sub); line-height: 1.7; }
+.login-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px; font-size: 12px; font-weight: 800; }
+.login-features span { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 2px solid var(--ink); border-radius: 16px; background: var(--butter-soft); }
+.login-features span:nth-child(2) { background: var(--mint-soft); }
+.login-features span:nth-child(3) { background: var(--lilac-soft); }
+.login-features b { font-size: 24px; }
+.login-error { background: var(--rose-soft); border: 2px solid var(--negative); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; color: var(--negative); margin-bottom: 16px; text-align: left; }
+.login-btn { width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--surface-elev); color: var(--text-main); border: var(--outline); border-radius: 999px; font-size: 16px; font-weight: 900; font-family: inherit; cursor: pointer; box-shadow: var(--shadow-hard); transition: transform .1s, box-shadow .1s, background .2s; }
+.login-btn:hover:not(:disabled) { background: var(--butter-soft); }
+.login-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.login-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.login-btn--loading, .login-btn:disabled { opacity: .7; cursor: not-allowed; }
+.login-btn-icon { flex-shrink: 0; }
+.login-footer { margin: 20px 0 0; font-size: 12px; color: var(--text-sub); }
+@media (max-width: 400px) { .login-card { padding: 24px 18px 20px; } .login-title { font-size: 28px; } }
 </style>

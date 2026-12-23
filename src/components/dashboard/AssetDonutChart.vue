@@ -17,7 +17,8 @@ const props = defineProps<{ items: DonutItem[]; month: string; loading?: boolean
 const emit = defineEmits<{ "open-records": [accountIds: string[]] }>();
 const groupBy = ref<"account" | "category">("account");
 const expanded = ref(false);
-const palette = ["#168c83", "#5285cf", "#b48640", "#9473bb", "#ce7185", "#708698"];
+// 粉彩色盤（招財喵主題）
+const palette = ["#ffb38a", "#8fd9b6", "#9cc9f5", "#ffd966", "#c9b3f0", "#ffa3b8", "#a8d8d0", "#f5c6a5"];
 const total = computed(() => props.items.reduce((sum, item) => sum + Math.max(0, item.netImpactTwd), 0));
 const rows = computed(() => {
   const positiveItems = props.items.filter((item) => item.netImpactTwd > 0);
@@ -63,7 +64,7 @@ function setGroup(value: "account" | "category") {
 <template>
   <section class="workspace-panel allocation" :aria-busy="loading">
     <div class="allocation-heading toolbar">
-      <div><h2 class="section-heading">資產配置</h2><p class="muted-label">{{ month }} · TWD</p></div>
+      <div><h2 class="section-heading">🍩 存糧分布</h2><p class="muted-label">{{ month }} · TWD</p></div>
       <div class="segmented-control" aria-label="配置分組">
         <button type="button" :class="{ active: groupBy === 'account' }" :aria-pressed="groupBy === 'account'" @click="setGroup('account')">帳戶</button>
         <button type="button" :class="{ active: groupBy === 'category' }" :aria-pressed="groupBy === 'category'" @click="setGroup('category')">分類</button>
@@ -90,7 +91,7 @@ function setGroup(value: "account" | "category") {
 </template>
 
 <style scoped>
-.allocation { min-width: 0; padding: 18px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px; box-shadow: none; }
+.allocation { min-width: 0; padding: 18px; }
 .allocation-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .allocation-heading p { margin: 4px 0 0; font-size: 13px; }
 .allocation-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 12px; font-size: 13px; }

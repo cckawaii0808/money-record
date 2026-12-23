@@ -5,6 +5,9 @@ import Toast from "primevue/toast";
 import ConfirmDialog from "primevue/confirmdialog";
 import Popover from "primevue/popover";
 import { useAuth } from "./composables/useAuth";
+import MascotCat from "./components/game/MascotCat.vue";
+import XpBar from "./components/game/XpBar.vue";
+import { useGameState } from "./game/useGameState";
 
 const router = useRouter();
 const route = useRoute();
@@ -23,11 +26,14 @@ async function handleLogout() {
   await logout();
   await router.push("/login");
 }
+const { state: game, catName } = useGameState();
+// 遊戲化名稱，aria-label 保留原功能名稱
 const navItems = [
-  { path: "/dashboard", icon: "pi pi-chart-bar", label: "資產總覽" },
-  { path: "/records", icon: "pi pi-table", label: "每月記錄" },
-  { path: "/investments", icon: "pi pi-chart-line", label: "投資組合" },
-  { path: "/leaderboard", icon: "pi pi-trophy", label: "排行榜" },
+  { path: "/dashboard", emoji: "🏠", label: "小窩", full: "小窩・資產總覽" },
+  { path: "/records", emoji: "🥫", label: "罐罐倉庫", full: "罐罐倉庫・每月記錄" },
+  { path: "/investments", emoji: "🌿", label: "貓薄荷田", full: "貓薄荷田・投資組合" },
+  { path: "/leaderboard", emoji: "🏆", label: "運動會", full: "貓咪運動會・排行榜" },
+  { path: "/achievements", emoji: "🎖️", label: "徽章", full: "成就徽章牆" },
 ];
 </script>
 
@@ -38,16 +44,20 @@ const navItems = [
     <template v-if="showNav">
       <header class="app-topbar">
         <div class="app-topbar__inner">
-          <RouterLink to="/dashboard" class="app-brand" aria-label="Money Record 資產總覽">
-            <span class="app-brand__mark"><i class="pi pi-chart-line" aria-hidden="true" /></span>
-            <span>Money<span class="app-brand__secondary"> Record</span></span>
+          <RouterLink to="/dashboard" class="app-brand" aria-label="招財喵記帳 小窩">
+            <span class="app-brand__mark"><MascotCat :mood="game.mood" :stage="game.level.stage" :size="40" :animated="false" /></span>
+            <span>招財<span class="app-brand__secondary">喵</span></span>
           </RouterLink>
           <nav class="app-navigation" aria-label="主要選單">
-            <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: route.path === item.path }">
-              <i :class="item.icon" aria-hidden="true" /><span>{{ item.label }}</span>
+            <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" :class="{ active: route.path === item.path }" :aria-label="item.full" :title="item.full">
+              <span class="nav-emoji" aria-hidden="true">{{ item.emoji }}</span><span class="nav-label">{{ item.label }}</span>
             </RouterLink>
           </nav>
           <div class="app-user-actions">
+            <RouterLink to="/achievements" class="level-chip" :aria-label="`${catName} 等級 ${game.level.level}，經驗值 ${game.xp}`">
+              <span class="level-chip__lv">Lv.{{ game.level.level }}</span>
+              <XpBar :progress="game.level.progress" compact class="level-chip__bar" />
+            </RouterLink>
             <button class="icon-control" :aria-label="isDark ? '切換淺色模式' : '切換深色模式'" @click="toggleTheme"><i :class="isDark ? 'pi pi-sun' : 'pi pi-moon'" /></button>
             <button class="profile-control" aria-label="開啟使用者選單" @click="profileMenu.toggle($event)">
               <img v-if="user?.photoURL" :src="user.photoURL" :alt="displayName" referrerpolicy="no-referrer" />
@@ -68,3 +78,10 @@ const navItems = [
     <main><RouterView /></main>
   </div>
 </template>
+
+<style>
+.level-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: var(--outline); border-radius: 999px; background: var(--surface-elev); text-decoration: none; color: var(--text-main); box-shadow: 0 2px 0 var(--ink); }
+.level-chip__lv { padding: 2px 8px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 900; font-size: 13px; }
+.level-chip__bar { width: 70px; }
+@media (max-width: 640px) { .level-chip { padding: 4px 8px 4px 4px; } .level-chip__bar { width: 40px; } }
+</style>

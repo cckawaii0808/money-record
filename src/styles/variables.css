@@ -1,49 +1,91 @@
-/* 工作台色盤：中性背景、清楚文字，色彩僅標示重點與資料語意。 */
+/* 招財喵設計系統：奶油底、粉彩色、圓潤描邊 + 硬陰影。
+   深色模式＝「夜晚小窩」。舊變數名稱保留，讓既有元件自動換膚。 */
 :root, :root[data-theme="light"] {
   color-scheme: light;
-  --app-bg: #f5f7fa;
-  --surface: #fff;
-  --surface-elev: #fff;
-  --text-main: #172b42;
-  --text-sub: #586b80;
-  --text-muted: #708197;
-  --line-soft: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --primary: #087f72;
-  --primary-hover: #06665c;
-  --primary-soft: #e8f5f1;
-  --primary-ring: rgba(8,127,114,.18);
-  --positive: #087f72;
-  --negative: #c54856;
-  --warn: #a96916;
-  --chart-net: var(--text-main);
-  --chart-asset: #5285cf;
-  --chart-liability: #9473bb;
+  --font-cute: "M PLUS Rounded 1c", "Zen Maru Gothic", -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+
+  /* 粉彩色盤 */
+  --peach: #ffb38a;
+  --peach-soft: #ffe8d9;
+  --mint: #8fd9b6;
+  --mint-soft: #ddf5e9;
+  --butter: #ffd966;
+  --butter-soft: #fff4cc;
+  --sky: #9cc9f5;
+  --sky-soft: #e2f0fd;
+  --lilac: #c9b3f0;
+  --lilac-soft: #efe7fc;
+  --rose: #ffa3b8;
+  --rose-soft: #ffe6ec;
+
+  /* 描邊與硬陰影 */
+  --ink: #4a3b35;
+  --outline: 2px solid var(--ink);
+  --shadow-hard: 0 4px 0 var(--ink);
+  --shadow-hard-sm: 0 3px 0 var(--ink);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+
+  --app-bg: #fff8ee;
+  --app-bg-pattern: radial-gradient(circle at 1px 1px, rgba(74,59,53,.07) 1.5px, transparent 0) 0 0 / 22px 22px;
+  --surface: #fffdf8;
+  --surface-elev: #ffffff;
+  --text-main: #4a3b35;
+  --text-sub: #8a7468;
+  --text-muted: #a8948a;
+  --line-soft: #f0e2d2;
+  --line-strong: #e2cdb7;
+  --primary: #f0803c;
+  --primary-hover: #dd6a26;
+  --primary-soft: #ffeedd;
+  --primary-ring: rgba(240,128,60,.25);
+  --positive: #2e9e6e;
+  --negative: #e0555f;
+  --warn: #c98a12;
+  --chart-net: #f0803c;
+  --chart-asset: #5aa9e6;
+  --chart-liability: #b28ae6;
   --sidebar-bg: var(--surface);
   --sidebar-text: var(--text-sub);
   --sidebar-text-muted: var(--text-muted);
   --sidebar-active-bg: var(--primary-soft);
   --sidebar-active-text: var(--primary);
-  --card-shadow: none;
+  --card-shadow: var(--shadow-hard);
   --sidebar-shadow: none;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-bg: #101923;
-  --surface: #192532;
-  --surface-elev: #1d2b3a;
-  --text-main: #edf3fa;
-  --text-sub: #b1bfd0;
-  --text-muted: #8c9db1;
-  --line-soft: #2b3b4d;
-  --line-strong: #40536a;
-  --primary: #58d2b5;
-  --primary-hover: #7ee3ca;
-  --primary-soft: #203d3b;
-  --primary-ring: rgba(88,210,181,.2);
-  --positive: #58d2b5;
-  --negative: #fb8997;
-  --warn: #edb865;
-  --chart-asset: #88b0f0;
-  --chart-liability: #bc9cde;
+  --peach: #ff9f6e;
+  --peach-soft: #4a3248;
+  --mint: #6fd3a7;
+  --mint-soft: #25413f;
+  --butter: #ffd15c;
+  --butter-soft: #463f37;
+  --sky: #86b9ef;
+  --sky-soft: #2a3556;
+  --lilac: #b79cf0;
+  --lilac-soft: #3a3060;
+  --rose: #ff8fa9;
+  --rose-soft: #4a2c48;
+  --ink: #120f22;
+  --app-bg: #1f1b36;
+  --app-bg-pattern: radial-gradient(circle at 1px 1px, rgba(255,240,200,.16) 1.2px, transparent 0) 0 0 / 34px 34px;
+  --surface: #2b2649;
+  --surface-elev: #322c55;
+  --text-main: #fbf1e6;
+  --text-sub: #c8bcd9;
+  --text-muted: #9e92b6;
+  --line-soft: #3f3866;
+  --line-strong: #544b82;
+  --primary: #ffa364;
+  --primary-hover: #ffbb8a;
+  --primary-soft: #4a3546;
+  --primary-ring: rgba(255,163,100,.25);
+  --positive: #6fd3a7;
+  --negative: #ff8a93;
+  --warn: #ffd15c;
+  --chart-net: #ffa364;
+  --chart-asset: #86b9ef;
+  --chart-liability: #c8a8f5;
 }

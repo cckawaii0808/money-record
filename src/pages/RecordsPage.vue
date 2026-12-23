@@ -244,7 +244,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 
 <template>
   <div class="workspace-page records-page" :class="{ 'records-page--editing': quickEditing }">
-    <PageHeader title="每月記錄" :isDesktop="isDesktop">
+    <PageHeader title="罐罐倉庫" subtitle="每月記錄・把每個帳戶的餘額餵給小招" emoji="🥫" :isDesktop="isDesktop">
       <fieldset class="month-controls" :disabled="controlsLocked" :aria-label="controlsLocked ? '編輯期間月份已鎖定' : '選擇月份'">
         <MonthNavigator :modelValue="displayMonth" :months="months" @update:modelValue="changeMonth" />
       </fieldset>
@@ -255,10 +255,10 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 
     <div class="records-content">
     <section class="workspace-panel records-summary" aria-label="本月摘要（折合台幣）" :aria-busy="isLoading">
-       <div class="summary-item"><span class="muted-label">淨值 · TWD</span><strong :class="amountColor(isLoading ? null : summary.net)">{{ isLoading ? '—' : formatCurrency(summary.net, 'TWD') }}</strong></div>
-       <div class="summary-item"><span class="muted-label">資產 · TWD</span><strong :class="amountColor(isLoading ? null : summary.asset)">{{ isLoading ? '—' : formatCurrency(summary.asset, 'TWD') }}</strong></div>
-       <div class="summary-item"><span class="muted-label">負債 · TWD</span><strong :class="amountColor(isLoading ? null : summary.liability)">{{ isLoading ? '—' : formatCurrency(summary.liability, 'TWD') }}</strong></div>
-      <div class="summary-item summary-progress"><span class="muted-label">{{ displayMonth }} 已更新</span><strong>{{ isLoading ? '—' : `${updatedCount} / ${accounts.length}` }}<small v-if="!isLoading">待更新 {{ pendingCount }} 筆</small></strong></div>
+       <div class="summary-item"><span class="muted-label">💰 淨值 · TWD</span><strong :class="amountColor(isLoading ? null : summary.net)">{{ isLoading ? '—' : formatCurrency(summary.net, 'TWD') }}</strong></div>
+       <div class="summary-item"><span class="muted-label">🐟 資產 · TWD</span><strong :class="amountColor(isLoading ? null : summary.asset)">{{ isLoading ? '—' : formatCurrency(summary.asset, 'TWD') }}</strong></div>
+       <div class="summary-item"><span class="muted-label">🧶 負債 · TWD</span><strong :class="amountColor(isLoading ? null : summary.liability)">{{ isLoading ? '—' : formatCurrency(summary.liability, 'TWD') }}</strong></div>
+      <div class="summary-item summary-progress"><span class="muted-label">🥫 {{ displayMonth }} 已餵食</span><strong>{{ isLoading ? '—' : `${updatedCount} / ${accounts.length}` }}<small v-if="!isLoading">待更新 {{ pendingCount }} 筆</small></strong></div>
     </section>
 
     <section class="workspace-panel records-panel" aria-labelledby="records-heading">
@@ -275,8 +275,8 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         </div>
         <button v-if="initialAccountId" type="button" class="account-filter-chip" :disabled="controlsLocked" :aria-label="`清除 ${initialAccountName} 帳戶篩選`" @click="initialAccountId = ''">{{ initialAccountName }} <i class="pi pi-times" aria-hidden="true"></i></button>
         <span class="muted-label result-count">{{ visibleItems.length }} 個帳戶</span>
-        <Button v-if="!quickEditing" label="快速記錄" icon="pi pi-pencil" size="small" :disabled="isLoading || controlsLocked || !visibleItems.length" @click="startQuickRecord" />
-        <span v-else class="editing-month">正在記錄 {{ quickMonth }}</span>
+        <Button v-if="!quickEditing" label="一口氣餵食" icon="pi pi-pencil" size="small" :disabled="isLoading || controlsLocked || !visibleItems.length" @click="startQuickRecord" />
+        <span v-else class="editing-month">🐟 正在餵 {{ quickMonth }}</span>
       </div>
 
       <AccountCardList ref="listRef" :accounts="visibleItems" :selectedMonth="displayMonth" :loading="isLoading" :editing="quickEditing" :sortingLocked="controlsLocked" :saving="isSaving" :drafts="drafts" @edit-amount="openEdit" @update-draft="updateDraft" />
@@ -311,34 +311,37 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 .records-content { width: 100%; min-width: 0; }
 .month-controls { margin: 0; padding: 0; border: 0; min-width: 0; }
 .month-controls:disabled { opacity: 0.6; }
-.records-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin-bottom: 18px; }
-.summary-item { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px; }
-.summary-item + .summary-item { border-left: 1px solid var(--line-soft); }
-.summary-item > span { font-size: 13px; line-height: 20px; }
-.summary-item strong { color: var(--text-main); font-size: 26px; line-height: 1.25; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.records-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; margin-bottom: 18px; background: transparent; border: 0; box-shadow: none; }
+.summary-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: var(--outline); border-radius: var(--radius-lg); box-shadow: var(--shadow-hard); }
+.summary-item:nth-child(1) { background: var(--peach-soft); }
+.summary-item:nth-child(2) { background: var(--sky-soft); }
+.summary-item:nth-child(3) { background: var(--lilac-soft); }
+.summary-item:nth-child(4) { background: var(--mint-soft); }
+.summary-item > span { font-size: 13px; line-height: 20px; font-weight: 700; }
+.summary-item strong { color: var(--text-main); font-size: 24px; line-height: 1.25; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .summary-item small { display: inline; margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--text-sub); white-space: nowrap; }
 .records-panel { padding: 0; overflow: hidden; }
 .records-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 12px; }
 .records-heading h2 { margin: 0; font-size: 0.9375rem; color: var(--text-main); }
 .records-heading p { margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
 .records-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-.search-field { display: flex; align-items: center; gap: 8px; min-width: 180px; max-width: 300px; flex: 1; height: 34px; padding: 0 10px; border: 1px solid var(--line-soft); border-radius: 6px; color: var(--text-sub); background: var(--surface); }
+.search-field { display: flex; align-items: center; gap: 8px; min-width: 180px; max-width: 300px; flex: 1; height: 38px; padding: 0 14px; border: var(--outline); border-radius: 999px; color: var(--text-sub); background: var(--surface); }
 .search-field .pi { font-size: 0.75rem; }
 .search-field input { border: 0; outline: 0; width: 100%; min-width: 0; background: transparent; color: var(--text-main); font-size: 15px; }
 .search-field:focus-within { outline: 2px solid var(--primary); }
 .records-filters { display: inline-flex; gap: 2px; }
-.records-filters button { padding: 6px 10px; border: 0; border-radius: 5px; font-size: 13px; background: transparent; color: var(--text-sub); cursor: pointer; white-space: nowrap; }
-.records-filters button.active { background: var(--primary); color: white; }
+.records-filters button { padding: 6px 12px; border: 0; border-radius: 999px; font-weight: 700; font-size: 13px; background: transparent; color: var(--text-sub); cursor: pointer; white-space: nowrap; }
+.records-filters button.active { background: var(--butter); color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
 .records-filters button:disabled, .search-field:has(input:disabled) { opacity: 0.6; cursor: default; }
-.account-filter-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px; border: 1px solid var(--line-soft); border-radius: 5px; background: var(--app-bg); color: var(--text-main); font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+.account-filter-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--butter-soft); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
 .account-filter-chip:disabled { opacity: 0.6; cursor: default; }
 .account-filter-chip .pi { font-size: 12px; }
 .result-count { margin-left: auto; font-size: 13px; white-space: nowrap; }
-.editing-month { color: var(--primary); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.editing-month { color: var(--primary); font-size: 14px; font-weight: 900; white-space: nowrap; }
 .quick-record-bar { padding: 10px 18px; background: var(--app-bg); border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 1.6; }
 .quick-record-bar p { margin: 0; color: var(--text-main); }
 .records-page--editing { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-.quick-record-footer { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 55; width: min(1232px, calc(100% - 48px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 15px; background: var(--surface-elev); box-shadow: 0 4px 20px rgb(0 0 0 / 12%); }
+.quick-record-footer { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 55; width: min(1232px, calc(100% - 48px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: var(--outline); border-radius: 22px; font-size: 15px; background: var(--butter-soft); box-shadow: var(--shadow-hard); }
 .quick-record-footer > div:first-child { min-width: 0; }
 .quick-record-footer .invalid-message { display: block; font-size: 13px; }
 .save-actions { display: flex; gap: 8px; flex-shrink: 0; }
@@ -350,10 +353,9 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
   /* 底部 Tab Bar + 儲存列的留白 */
   .records-page--editing { padding-bottom: calc(180px + env(safe-area-inset-bottom)); }
   .records-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary-item { padding: 14px; }
-  .summary-item:nth-child(3) { border-left: 0; }
-  .summary-item:nth-child(n + 3) { border-top: 1px solid var(--line-soft); }
-  .summary-item strong { font-size: 22px; }
+  .records-summary { gap: 10px; }
+  .summary-item { padding: 12px; }
+  .summary-item strong { font-size: clamp(15px, 4.6vw, 19px); overflow-wrap: normal; white-space: nowrap; }
   .summary-item small { display: block; margin: 3px 0 0; }
   .records-heading { padding: 12px; align-items: flex-start; }
   .records-heading p { max-width: 230px; }

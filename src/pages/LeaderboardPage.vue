@@ -16,7 +16,7 @@ watch(() => isMockMode ? "local-demo" : user.value?.uid ?? null, (uid) => {
 
 <template>
   <div class="workspace-page">
-    <PageHeader title="淨資產排行榜" />
+    <PageHeader title="貓咪運動會" subtitle="淨資產排行榜・看看誰家的貓最會存糧" emoji="🏆" />
     <LeaderboardPanel />
   </div>
 </template>
