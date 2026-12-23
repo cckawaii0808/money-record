@@ -17,6 +17,7 @@ import { useAuth } from "../composables/useAuth";
 import { isMockMode } from "../firebase";
 import { amountColor } from "../utils/valueColors";
 import FeedCan from "../components/game/FeedCan.vue";
+import { useBackupExport } from "../composables/useBackupExport";
 import SettlementDialog from "../components/game/SettlementDialog.vue";
 import { useGameState } from "../game/useGameState";
 import { fireConfetti } from "../utils/confetti";
@@ -170,6 +171,7 @@ function cancelQuickRecord() {
 
 // ---- 遊戲化回饋：+XP 飄字、結算卡 ----
 const { state: game } = useGameState();
+const { exporting, exportBackup } = useBackupExport();
 const xpFloat = ref<{ id: number; text: string } | null>(null);
 const settlement = ref({ visible: false, month: "", saved: 0, xpGained: 0, newBadges: [] as Achievement[], levelUp: false });
 function snapshotGame() {
@@ -277,6 +279,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
         <MonthNavigator :modelValue="displayMonth" :months="months" @update:modelValue="changeMonth" />
       </fieldset>
       <template #extra>
+        <Button label="匯出 Excel" icon="pi pi-file-excel" size="small" severity="secondary" :loading="exporting" :disabled="isLoading" aria-label="下載所有帳戶資料的 Excel 備份" @click="exportBackup" />
         <Button label="管理帳戶" icon="pi pi-cog" size="small" severity="secondary" :disabled="controlsLocked || isLoading" @click="manageDialogVisible = true" />
       </template>
     </PageHeader>

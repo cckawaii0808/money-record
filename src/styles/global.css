@@ -97,12 +97,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--primary); outli
 .profile-control img, .profile-initial { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .profile-initial { display: grid; place-items: center; background: var(--peach-soft); color: var(--primary); }
 .profile-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-.profile-menu { display: flex; flex-direction: column; gap: 6px; max-width: 280px; padding: 8px; overflow-wrap: anywhere; }
+.profile-menu { display: flex; flex-direction: column; gap: 6px; min-width: 160px; max-width: 280px; padding: 8px; overflow-wrap: anywhere; }
+.profile-menu button { white-space: nowrap; }
 .profile-menu button { display: flex; align-items: center; gap: 10px; border: 0; padding: 10px; background: transparent; color: var(--text-main); cursor: pointer; text-align: left; border-radius: 12px; font-weight: 700; }
 .profile-menu button:hover { background: var(--butter-soft); }
 
 @media (max-width: 1100px) { .app-navigation a { padding-inline: 10px; } .app-topbar__inner { gap: 16px; } }
-@media (max-width: 900px) { .profile-name { display: none; } .profile-control { padding-right: 6px; } .app-navigation a .nav-label { display: none; } .app-navigation a { padding: 8px 12px; } .app-navigation a .nav-emoji { font-size: 20px; } }
+/* 1200 以下頂部列放不下文字標籤：只留表情圖示（滑過有 title） */
+@media (max-width: 1200px) { .profile-name { display: none; } .profile-control { padding-right: 6px; } .app-navigation a .nav-label { display: none; } .app-navigation a { padding: 8px 12px; } .app-navigation a .nav-emoji { font-size: 20px; } }
 
 /* ===== 手機：底部 Tab Bar ===== */
 @media (max-width: 640px) {

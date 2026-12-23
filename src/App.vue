@@ -8,6 +8,7 @@ import { useAuth } from "./composables/useAuth";
 import MascotCat from "./components/game/MascotCat.vue";
 import XpBar from "./components/game/XpBar.vue";
 import { useAchievementSync, useGameState } from "./game/useGameState";
+import { useBackupExport } from "./composables/useBackupExport";
 
 const router = useRouter();
 const route = useRoute();
@@ -29,6 +30,11 @@ async function handleLogout() {
 const { state: game, catName } = useGameState();
 // 徽章達成 → 寫入後端並通知（全域只掛一次）
 useAchievementSync();
+const { exporting, exportBackup } = useBackupExport();
+async function handleExport() {
+  profileMenu.value?.hide();
+  await exportBackup();
+}
 // 遊戲化名稱，aria-label 保留原功能名稱
 const navItems = [
   { path: "/dashboard", emoji: "🏠", label: "小窩", full: "小窩・資產總覽" },
@@ -73,6 +79,7 @@ const navItems = [
         <div class="profile-menu">
           <strong>{{ displayName }}</strong><span class="muted-label">{{ user?.email }}</span>
           <button @click="toggleTheme"><i :class="isDark ? 'pi pi-sun' : 'pi pi-moon'" />{{ isDark ? '淺色模式' : '深色模式' }}</button>
+          <button :disabled="exporting" @click="handleExport"><i :class="exporting ? 'pi pi-spin pi-spinner' : 'pi pi-file-excel'" />Excel 備份</button>
           <button @click="handleLogout"><i class="pi pi-sign-out" />登出</button>
         </div>
       </Popover>

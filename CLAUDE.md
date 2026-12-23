@@ -85,6 +85,13 @@ VITE_API_BASE_URL=http://localhost:8787
 - `src/components/game/`：`MascotCat`（SVG 吉祥物）、`MascotHero`、`QuestBoard`、`BadgeTile`、`XpBar`
 - 設計 token（粉彩色、`--ink` 描邊、`--shadow-hard` 硬陰影、圓角）定義於 `variables.css`
 
+### Excel 備份
+
+- `src/utils/exportBackup.ts`（`buildBackupSheets` 純函式）＋ `src/composables/useBackupExport.ts`
+- 使用 `write-excel-file`（動態 import，按下匯出才載入；不用 SheetJS／exceljs，避免帶入已知漏洞的依賴）
+- 入口：每月記錄頁「匯出 Excel」、右上使用者選單「Excel 備份」；投資快照會向後端取全部期間
+- 9 個工作表：說明、帳戶、每月紀錄（原始長表）、每月餘額表、每月總覽、投資持倉、投資每日快照、月記、徽章
+
 ### 樣式系統
 
 - CSS 變數定義於 `src/styles/variables.css`（淺色 / 深色兩套色盤）
