@@ -642,11 +642,13 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
     const twCost = twHoldings.reduce((sum, h) => sum + h.quantity * h.avgCost, 0);
     const usCost = usHoldings.reduce((sum, h) => sum + h.quantity * h.avgCost, 0);
 
+    // 與後端一致：每天只保留一筆，同日更新覆蓋為最新值
     investmentSnapshots.value = [
-      ...investmentSnapshots.value,
+      ...investmentSnapshots.value.filter((point) => point.date !== date),
       {
         date,
         capturedAt,
+        usdTwd: fxRates.value.USD,
         twValue,
         usValue,
         twCost,
@@ -666,9 +668,11 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
     const requestSeq = ++investmentSnapshotsRequestSeq;
 
     if (isMockMode) {
-      if (investmentSnapshots.value.length === 0) {
+      // 示範歷史：補齊近 8 天（若今天已有即時快照則保留今天那筆）
+      if (investmentSnapshots.value.length < 2) {
         const today = new Date();
-        investmentSnapshots.value = Array.from({ length: 8 }, (_, index) => {
+        const existing = new Map(investmentSnapshots.value.map((point) => [point.date, point]));
+        const generated = Array.from({ length: 8 }, (_, index) => {
           const d = new Date(today);
           d.setDate(today.getDate() - (7 - index));
           const factor = 0.94 + index * 0.012;
@@ -678,17 +682,21 @@ export const useAssetManagerStore = defineStore("assetManager", () => {
           const usValue = seedInvestments
             .filter((h) => h.market === "US")
             .reduce((sum, h) => sum + h.marketValue * factor, 0);
+          const twCost = seedInvestments.filter((h) => h.market === "TW").reduce((sum, h) => sum + h.avgCost * h.quantity, 0);
+          const usCost = seedInvestments.filter((h) => h.market === "US").reduce((sum, h) => sum + h.avgCost * h.quantity, 0);
           return {
-            date: d.toISOString().slice(0, 10),
-            capturedAt: d.toLocaleString("zh-TW", { hour12: false }),
+            date: formatLocalDateTime(d).slice(0, 10),
+            capturedAt: formatLocalDateTime(d),
+            usdTwd: fxRates.value.USD,
             twValue,
             usValue,
-            twCost: 0,
-            usCost: 0,
+            twCost,
+            usCost,
             totalValue: twValue + usValue,
-            totalCost: 0,
+            totalCost: twCost + usCost,
           };
         });
+        investmentSnapshots.value = generated.map((point) => existing.get(point.date) ?? point);
       }
       return;
     }

@@ -65,6 +65,7 @@ export interface SnapshotResponse {
  */
 export interface SnapshotDataPoint {
   date: string;
+  usdTwd?: number | null;
   capturedAt?: string;
   twValue: number;
   usValue: number;
@@ -166,6 +167,7 @@ export async function getSnapshots(
   return res.data.map((item) => ({
     date: item.date,
     capturedAt: item.capturedAt,
+    usdTwd: item.usdTwd ?? null,
     twValue: item.twValue ?? 0,
     usValue: item.usValue ?? 0,
     twCost: item.twCost ?? 0,

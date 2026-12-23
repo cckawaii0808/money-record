@@ -37,6 +37,8 @@ export interface Holding {
 export interface InvestmentSnapshotPoint {
   date: string;
   capturedAt?: string;
+  /** 快照當下 1 USD 兌 TWD；null／未提供時以目前匯率換算 */
+  usdTwd?: number | null;
   twValue: number;
   usValue: number;
   twCost: number;

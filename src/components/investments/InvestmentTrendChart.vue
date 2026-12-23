@@ -95,20 +95,37 @@ watch([customStartDate, customEndDate], () => {
   }
 });
 
-const normalizedRows = computed(() =>
-  props.snapshots.map((item) => {
-    const usValueTwd = item.usValue * props.usdToTwd;
+// 每天一個點（後端已去重；這裡再保險一次取同日最後一筆）。
+// 美股用「快照當下匯率」換算，舊資料沒有匯率時才用目前匯率，避免整條歷史隨今天匯率平移。
+const normalizedRows = computed(() => {
+  const byDate = new Map<string, InvestmentSnapshotPoint>();
+  for (const item of props.snapshots) byDate.set(item.date, item);
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).map((item) => {
+    const rate = item.usdTwd && item.usdTwd > 0 ? item.usdTwd : props.usdToTwd;
+    const usValueTwd = item.usValue * rate;
+    const totalCostTwd = item.twCost + item.usCost * rate;
     return {
       ...item,
-      label: item.capturedAt || item.date,
+      label: item.date,
+      rate,
+      rateIsHistorical: !!(item.usdTwd && item.usdTwd > 0),
       twValueTwd: item.twValue,
       usValueTwd,
       totalValueTwd: item.twValue + usValueTwd,
+      totalCostTwd,
     };
-  }),
-);
+  });
+});
+const hasCost = computed(() => normalizedRows.value.some((row) => row.totalCostTwd > 0));
+const latestPnl = computed(() => latestRow.value && hasCost.value ? latestRow.value.totalValueTwd - latestRow.value.totalCostTwd : null);
 
 const latestRow = computed(() => normalizedRows.value.at(-1));
+/** 統一以「萬」顯示，避免 M 與萬混用 */
+function formatWan(value: number) {
+  const v = Number(value);
+  if (Math.abs(v) >= 10000) return `${(v / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })}萬`;
+  return v.toLocaleString("zh-TW");
+}
 
 const chartData = computed(() => ({
   labels: normalizedRows.value.map((row) => row.label),
@@ -121,9 +138,22 @@ const chartData = computed(() => ({
       borderWidth: 2,
       tension: 0.2,
       fill: false,
-      pointRadius: 2,
+      pointRadius: normalizedRows.value.length > 60 ? 0 : 3,
       pointHoverRadius: 5,
     },
+    ...(hasCost.value ? [{
+      label: "投入成本",
+      data: normalizedRows.value.map((row) => row.totalCostTwd),
+      borderColor: themeColors.value.text,
+      backgroundColor: themeColors.value.text,
+      borderDash: [6, 5],
+      borderWidth: 2,
+      tension: 0,
+      stepped: "before" as const,
+      fill: false,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+    }] : []),
     {
       label: "台股資產",
       data: normalizedRows.value.map((row) => row.twValueTwd),
@@ -169,6 +199,17 @@ const chartOptions = computed(() => ({
       cornerRadius: 6,
       callbacks: {
         label: (ctx: any) => ` ${ctx.dataset.label}: ${formatTwd(ctx.parsed.y)}`,
+        footer: (items: any[]) => {
+          const row = normalizedRows.value[items[0]?.dataIndex ?? -1];
+          if (!row) return "";
+          const lines = [];
+          if (row.totalCostTwd > 0) {
+            const pnl = row.totalValueTwd - row.totalCostTwd;
+            lines.push(`未實現損益：${pnl >= 0 ? "+" : ""}${formatTwd(pnl)}`);
+          }
+          if (row.usValue > 0) lines.push(`美元匯率：${row.rate.toFixed(2)}${row.rateIsHistorical ? "（當日）" : "（目前，舊資料）"}`);
+          return lines;
+        },
       },
     },
   },
@@ -176,7 +217,9 @@ const chartOptions = computed(() => ({
     x: {
       grid: { display: false },
       border: { display: false },
-      ticks: { color: themeColors.value.text, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 11 } },
+      ticks: { color: themeColors.value.text, maxRotation: 0, autoSkip: true, maxTicksLimit: 7, font: { size: 11 },
+        // 每天一點：X 軸只顯示月/日
+        callback: function (this: any, value: string | number) { const label = String(this.getLabelForValue(Number(value)) ?? ""); return label.slice(5).replace("-", "/"); } },
     },
     y: {
       border: { display: false },
@@ -184,12 +227,8 @@ const chartOptions = computed(() => ({
       ticks: {
         color: themeColors.value.text,
         font: { size: 11 },
-        callback: (value: string | number) => {
-          const v = Number(value);
-          if (Math.abs(v) >= 1000000) return `${(v / 1000000).toFixed(1)}M`;
-          if (Math.abs(v) >= 10000) return `${(v / 10000).toFixed(0)}萬`;
-          return v;
-        },
+        maxTicksLimit: 6,
+        callback: (value: string | number) => formatWan(Number(value)),
       },
     },
   },
@@ -252,14 +291,17 @@ const chartOptions = computed(() => ({
         <div v-if="latestRow" class="muted-label">原幣 USD <span :class="amountColor(latestRow.usValue)">{{ latestRow.usValue.toLocaleString('en-US', { maximumFractionDigits: 2 }) }}</span></div>
       </div>
     </div>
-    <p v-if="latestRow" class="trend-note muted-label">{{ latestRow.label }} · TWD</p>
+    <p v-if="latestRow" class="trend-note muted-label">
+      最新：{{ latestRow.date }}{{ latestRow.capturedAt ? `（${latestRow.capturedAt.slice(11, 16)} 更新）` : '' }} · 每天一個點 · TWD
+      <template v-if="latestPnl !== null"> · 未實現損益 <b :class="latestPnl >= 0 ? 'text-positive' : 'text-negative'">{{ latestPnl >= 0 ? '+' : '' }}{{ formatTwd(latestPnl) }}</b></template>
+    </p>
 
     <div class="trend-chart">
       <Skeleton v-if="loading" width="100%" height="100%" borderRadius="6px" aria-label="正在載入股票資產快照" />
       <div v-else-if="normalizedRows.length === 0" class="trend-empty" role="status">
         此區間尚無股票資產快照，可更新報價建立紀錄或切換日期區間。
       </div>
-      <Chart v-else type="line" :data="chartData" :options="chartOptions" :canvasProps="{ role: 'img', 'aria-label': `股票資產變化折台幣圖，包含 ${normalizedRows.length} 筆快照，比較總市值、台股與美股市值` }" class="absolute inset-0 w-full h-full" />
+      <Chart v-else type="line" :data="chartData" :options="chartOptions" :label="`股票資產每日變化折台幣圖，共 ${normalizedRows.length} 天，比較總市值、投入成本、台股與美股市值`" class="absolute inset-0 w-full h-full" />
     </div>
   </section>
 </template>
