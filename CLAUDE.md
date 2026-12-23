@@ -78,6 +78,13 @@ VITE_API_BASE_URL=http://localhost:8787
 - **股價／美股搜尋**：透過 Worker API 代理；不要新增前端外部報價 API 金鑰
 - **台股搜尋**：使用 `src/data/tw_stocks.json` 初始化記憶體快取，正式模式也會使用
 
+### 遊戲化層（招財喵）
+
+- `src/game/engine.ts`：等級／經驗值、心情、本月任務、成就、台詞的純函式，全部由 store 既有資料推算，不寫入後端
+- `src/game/useGameState.ts`：唯讀衍生的 computed（貓咪名字存 localStorage `mr-cat-name`）
+- `src/components/game/`：`MascotCat`（SVG 吉祥物）、`MascotHero`、`QuestBoard`、`BadgeTile`、`XpBar`
+- 設計 token（粉彩色、`--ink` 描邊、`--shadow-hard` 硬陰影、圓角）定義於 `variables.css`
+
 ### 樣式系統
 
 - CSS 變數定義於 `src/styles/variables.css`（淺色 / 深色兩套色盤）
@@ -95,4 +102,5 @@ VITE_API_BASE_URL=http://localhost:8787
 | `/records` | RecordsPage | 每月帳戶金額記錄 |
 | `/investments` | InvestmentsPage | 投資組合 |
 | `/leaderboard` | LeaderboardPage | 淨資產排行榜（第四個分頁，需登入） |
+| `/achievements` | AchievementsPage | 成就徽章牆（等級、成長圖鑑、徽章，需登入） |
 | `/settings` | 重新導向 `/records` | 帳戶管理已整合至每月記錄 |
