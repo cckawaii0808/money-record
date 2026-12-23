@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * AiReportCard — 小招的 AI 月度分析。
+ * AiReportCard — AI 月度分析。
  * 金鑰只在 Worker；此元件只傳月份給後端。
  */
 import { ref, watch } from "vue";
@@ -46,13 +46,13 @@ async function generate() {
 <template>
   <section class="game-card ai-card" aria-labelledby="ai-title" :aria-busy="loading || generating">
     <div class="ai-head">
-      <h2 id="ai-title" class="section-heading">🔮 小招的 AI 分析</h2>
+      <h2 id="ai-title" class="section-heading">🔮 AI 分析</h2>
       <span v-if="report" class="muted-label meta">{{ report.createdAt }} · 今日剩 {{ report.remaining }} 次</span>
     </div>
 
     <div v-if="generating" class="thinking">
       <MascotCat mood="happy" :stage="3" :size="72" />
-      <p>小招正在翻帳本…🐾</p>
+      <p>AI 正在分析帳本…</p>
     </div>
     <template v-else-if="report">
       <div class="score-row">
@@ -66,11 +66,11 @@ async function generate() {
       <p class="cat-say">🐱 「{{ report.content.catComment }}」</p>
     </template>
     <p v-else-if="loading" class="muted-label">載入中…</p>
-    <p v-else class="intro">讓小招讀讀你的 {{ month }} 帳本：淨資產趨勢、負債比、資產配置，還會參考你的月記。</p>
+    <p v-else class="intro">AI 會分析你的 {{ month }} 帳本：淨資產趨勢、負債比、資產配置，還會參考你的月記。</p>
 
     <p v-if="error" class="ai-error" role="alert">{{ error }}</p>
     <p v-if="isMockMode" class="muted-label note">示範模式不會呼叫 AI；登入後由後端安全地產生分析。</p>
-    <Button v-else :label="report ? '重新分析' : '請小招分析這個月'" icon="pi pi-sparkles" size="small" :severity="report ? 'secondary' : undefined" :loading="generating" @click="generate" />
+    <Button v-else :label="report ? '重新分析' : '分析這個月'" icon="pi pi-sparkles" size="small" :severity="report ? 'secondary' : undefined" :loading="generating" @click="generate" />
   </section>
 </template>
 
